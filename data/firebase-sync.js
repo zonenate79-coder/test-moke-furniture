@@ -375,30 +375,83 @@ window.MokeCloud = {
     try { await firestoreDb.collection('feedback').doc(id).delete(); }
     catch(e) {}
   },
-  // Upload payment screenshot to ImgBB cloud so it's a real web link
-  async uploadScreenshot(fileOrDataUrl) {
-    try {
-      let base64Data = fileOrDataUrl;
-      if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.includes('base64,')) {
-        base64Data = fileOrDataUrl.split('base64,')[1];
-      }
-      
-      const formData = new FormData();
-      formData.append('image', base64Data);
+  // -------------------------------------------------------------
+  // SITE SETTINGS (contact, location, delivery) - edited from the admin
+  // -------------------------------------------------------------
+  onSiteSettings(callback) {
+    if (!firestoreDb) return;
+    return firestoreDb.collection('settings').doc('site').onSnapshot(
+      (doc) => { if (typeof callback === 'function') callback(doc.exists ? doc.data() : null); },
+      (err) => console.warn('Site settings sync note:', err)
+    );
+  },
 
-      const res = await fetch('https://api.imgbb.com/1/upload?key=2d0c2e30fa4fa03a83f1248455fa980f', {
-        method: 'POST',
-        body: formData
-      });
-      const data = await res.json();
-      if (data && data.success && data.data && data.data.url) {
-        return data.data.url;
-      }
-      return typeof fileOrDataUrl === 'string' ? fileOrDataUrl : null;
-    } catch (err) {
-      console.warn('Screenshot upload note, using inline representation:', err);
-      return typeof fileOrDataUrl === 'string' ? fileOrDataUrl : null;
+  async getSiteSettings() {
+    if (!firestoreDb) return null;
+    try {
+      const doc = await firestoreDb.collection('settings').doc('site').get();
+      return doc.exists ? doc.data() : null;
+    } catch (e) {
+      console.warn('Site settings read note:', e);
+      return null;
     }
+  },
+
+  async saveSiteSettings(data) {
+    if (!firestoreDb) return false;
+    try {
+      await firestoreDb.collection('settings').doc('site').set({ ...data, updatedAt: new Date().toISOString() }, { merge: true });
+      return true;
+    } catch (e) {
+      console.error('Error saving site settings:', e);
+      alert('Could not save settings: ' + (e.message || e));
+      return false;
+    }
+  },
+
+  // Shrink a payment screenshot to a small JPEG (about 150-250 KB) so it can be
+  // stored inside the order itself. Deleting the order deletes the receipt too.
+  async prepareReceipt(fileOrDataUrl) {
+    const src = typeof fileOrDataUrl === 'string'
+      ? fileOrDataUrl
+      : await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => reject(new Error('Could not read the screenshot. Please try again.'));
+          r.readAsDataURL(fileOrDataUrl);
+        });
+
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('This image could not be read. Please upload a PNG or JPG screenshot.'));
+      im.src = src;
+    });
+
+    const MAX_CHARS = 260000; // about 190 KB of image data
+    let maxSide = 1600;
+    let quality = 0.72;
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const out = canvas.toDataURL('image/jpeg', quality);
+      if (out.length <= MAX_CHARS) return out;
+      if (quality > 0.5) {
+        quality = Math.max(0.5, quality - 0.08);
+      } else {
+        maxSide = Math.round(maxSide * 0.85);
+      }
+    }
+    throw new Error('This screenshot is too large. Please crop it and try again.');
   }
 };
 
