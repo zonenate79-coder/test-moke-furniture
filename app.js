@@ -220,9 +220,46 @@ function removeReceipt(e) {
 }
 
 // Modal Controls
+let pendingCheckoutAfterAuth = false;
+
+function getSignedInCustomer() {
+  return currentCustomer || (window.MokeCloud && typeof MokeCloud.getCurrentUser === 'function' ? MokeCloud.getCurrentUser() : null);
+}
+
+function setPendingCheckout(active) {
+  pendingCheckoutAfterAuth = active;
+  try {
+    if (active) sessionStorage.setItem('moke_pending_checkout', '1');
+    else sessionStorage.removeItem('moke_pending_checkout');
+  } catch (e) {}
+}
+
+function hasPendingCheckout() {
+  if (pendingCheckoutAfterAuth) return true;
+  try { return sessionStorage.getItem('moke_pending_checkout') === '1'; } catch (e) { return false; }
+}
+
+function resumePendingCheckout() {
+  if (!hasPendingCheckout() || !getSignedInCustomer()) return;
+  setPendingCheckout(false);
+  closeAuthModal();
+  if (state.cart.length > 0) {
+    setTimeout(() => openCheckoutModal(), 150);
+  }
+}
+
 function openCheckoutModal() {
   if (state.cart.length === 0) {
     showToast('Your shopping bag is currently empty.');
+    return;
+  }
+
+  const user = getSignedInCustomer();
+  if (!user) {
+    setPendingCheckout(true);
+    closeCart();
+    showToast('Please sign in or create a free account to place your order.');
+    openAuthModal('login');
     return;
   }
   
@@ -235,6 +272,11 @@ function openCheckoutModal() {
   if (checkoutTotalVal) checkoutTotalVal.textContent = `${subtotal.toLocaleString()} Birr`;
   if (checkoutDeliveryText) {
     checkoutDeliveryText.textContent = 'Free delivery on all orders, assembly included';
+  }
+
+  const nameInput = document.getElementById('cust-name');
+  if (nameInput && !nameInput.value.trim() && user.displayName) {
+    nameInput.value = user.displayName;
   }
   
   if (checkoutModal) checkoutModal.classList.remove('hidden');
@@ -250,6 +292,15 @@ function closeCheckoutModal() {
 // Direct In-Site Order & Cloud Receipt Verification (No Telegram needed)
 async function handleCheckoutSubmit(e) {
   e.preventDefault();
+
+  const user = getSignedInCustomer();
+  if (!user) {
+    setPendingCheckout(true);
+    closeCheckoutModal();
+    showToast('Please sign in or create a free account to complete your order.');
+    openAuthModal('login');
+    return;
+  }
   
   const nameInput = document.getElementById('cust-name');
   const phoneInput = document.getElementById('cust-phone');
@@ -295,12 +346,12 @@ async function handleCheckoutSubmit(e) {
   }
 
   try {
-    // 1. Upload receipt to cloud (ImgBB / Firebase)
+    // 1. Shrink the receipt so it is saved inside the order
     let receiptUrl = '';
-    if (window.MokeCloud && typeof MokeCloud.uploadScreenshot === 'function') {
-      receiptUrl = await MokeCloud.uploadScreenshot(uploadedReceiptData.dataUrl);
+    if (window.MokeCloud && typeof MokeCloud.prepareReceipt === 'function') {
+      receiptUrl = await MokeCloud.prepareReceipt(uploadedReceiptData.dataUrl);
     } else {
-      receiptUrl = uploadedReceiptData.dataUrl;
+      throw new Error('Receipt upload is not available right now. Please refresh the page and try again.');
     }
 
     // 2. Prepare Order Object
@@ -309,8 +360,8 @@ async function handleCheckoutSubmit(e) {
       customerPhone: phone,
       customerAddress: address,
       notes: notes,
-      customerEmail: currentCustomer ? currentCustomer.email : '',
-      userId: currentCustomer ? currentCustomer.uid : null,
+      customerEmail: user.email || '',
+      userId: user.uid || null,
       paymentMethod: currentPaymentMethod === 'cbe' ? 'CBE Bank' : 'Telebirr',
       paymentAccount: currentPaymentMethod === 'cbe' ? '100000838' : '28398387',
       receiptUrl: receiptUrl || '',
@@ -325,6 +376,9 @@ async function handleCheckoutSubmit(e) {
     let orderId = null;
     if (window.MokeCloud && typeof MokeCloud.createCloudOrder === 'function') {
       orderId = await MokeCloud.createCloudOrder(orderPayload);
+      if (!orderId) {
+        throw new Error('We could not save your order. Please check your connection and try again.');
+      }
     }
     if (!orderId) {
       orderId = 'ord_' + Date.now();
@@ -374,7 +428,10 @@ function initCustomerAuth() {
     MokeCloud.onAuthChange((user) => {
       currentCustomer = user;
       updateAuthUI();
-      if (user) loadCustomerOrders();
+      if (user) {
+        loadCustomerOrders();
+        resumePendingCheckout();
+      }
     });
 
     // Handle return from mobile Google redirect sign-in
@@ -385,6 +442,7 @@ function initCustomerAuth() {
           updateAuthUI();
           loadCustomerOrders();
           showToast('Signed in with Google!');
+          resumePendingCheckout();
         }
       });
     }
@@ -440,6 +498,9 @@ function closeAuthModal() {
   const modal = document.getElementById('auth-modal');
   if (modal) modal.classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
+  if (!getSignedInCustomer()) {
+    setPendingCheckout(false);
+  }
 }
 
 function switchAuthView(view) {
@@ -610,38 +671,86 @@ function loadCustomerOrders() {
   }
 
   const db = firebase.firestore();
-  
+
   if (myOrdersListener) myOrdersListener();
 
-  myOrdersListener = db.collection('orders').onSnapshot((snapshot) => {
-    const matchedOrders = [];
-    let hasPending = false;
+  const unsubs = [];
+  const byId = {};
+  const byUid = {};
+  const byEmail = {};
 
-    snapshot.forEach(doc => {
-      const data = { id: doc.id, ...doc.data() };
-      const isMine = savedIds.includes(doc.id) || 
-                     (customerEmail && data.customerEmail && data.customerEmail.toLowerCase() === customerEmail.toLowerCase()) ||
-                     (currentCustomer && data.userId && data.userId === currentCustomer.uid);
-      if (isMine) {
-        matchedOrders.push(data);
-        if (data.status === 'pending') hasPending = true;
-      }
-    });
+  const emit = () => {
+    const merged = { ...byId, ...byEmail, ...byUid };
+    const list = Object.values(merged);
+    const hasPending = list.some(o => o.status === 'pending');
 
-    // Update notification badge
     if (badge) {
-      if (hasPending) {
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      if (hasPending) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
     }
 
-    matchedOrders.sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-    renderCustomerOrdersList(matchedOrders);
-  }, (err) => {
-    console.warn('Orders listener notice:', err);
+    list.sort((x, y) => new Date(y.createdAt || 0) - new Date(x.createdAt || 0));
+    window._myOrdersById = merged;
+    renderCustomerOrdersList(list);
+  };
+
+  const fill = (target) => (snapshot) => {
+    Object.keys(target).forEach(k => delete target[k]);
+    snapshot.forEach(doc => { target[doc.id] = { id: doc.id, ...doc.data() }; });
+    emit();
+  };
+  const warn = (err) => console.warn('Orders listener notice:', err);
+
+  // Orders placed from this device
+  savedIds.forEach(id => {
+    unsubs.push(db.collection('orders').doc(id).onSnapshot((doc) => {
+      if (doc.exists) byId[id] = { id: doc.id, ...doc.data() };
+      else delete byId[id];
+      emit();
+    }, warn));
   });
+
+  // Orders linked to the signed-in account
+  if (currentCustomer && currentCustomer.uid) {
+    unsubs.push(db.collection('orders').where('userId', '==', currentCustomer.uid).onSnapshot(fill(byUid), warn));
+  }
+  if (customerEmail) {
+    unsubs.push(db.collection('orders').where('customerEmail', '==', customerEmail).onSnapshot(fill(byEmail), warn));
+  }
+
+  myOrdersListener = () => unsubs.forEach(u => { try { u(); } catch (e) {} });
+  emit();
+}
+
+// Show a customer's own receipt in a simple full-screen viewer
+function openReceiptViewer(orderId) {
+  const o = (window._myOrdersById || {})[orderId];
+  if (!o || !o.receiptUrl) return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 z-[60] bg-stone-900/80 backdrop-blur-sm flex items-center justify-center p-4';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'relative max-w-lg w-full';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Close receipt');
+  closeBtn.className = 'absolute -top-3 -right-3 w-9 h-9 rounded-full bg-white text-stone-900 shadow-lg text-lg leading-none flex items-center justify-center';
+  closeBtn.textContent = '\u00d7';
+
+  const img = document.createElement('img');
+  img.alt = 'Payment receipt';
+  img.className = 'w-full max-h-[85vh] object-contain rounded-xl bg-white';
+  img.src = o.receiptUrl;
+
+  wrap.appendChild(closeBtn);
+  wrap.appendChild(img);
+  overlay.appendChild(wrap);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay || e.target === closeBtn) overlay.remove();
+  });
+  document.body.appendChild(overlay);
 }
 
 function renderCustomerOrdersList(orders) {
@@ -773,9 +882,9 @@ function renderCustomerOrdersList(orders) {
             <span class="font-medium text-stone-800">Paid by:</span> ${order.paymentMethod || 'Bank transfer'}
           </div>
           ${order.receiptUrl ? `
-            <a href="${order.receiptUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-amber-800 hover:underline font-medium">
+            <button type="button" onclick="openReceiptViewer('${order.id}')" class="inline-flex items-center gap-1 text-amber-800 hover:underline font-medium">
               <i data-lucide="image" class="w-3.5 h-3.5"></i> View receipt
-            </a>
+            </button>
           ` : ''}
         </div>
       </div>
@@ -970,6 +1079,19 @@ function renderSection(category) {
 }
 
 // Quick View Modal
+function escapeHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Text that older versions of the admin filled in automatically; treated as "empty"
+const LEGACY_DESCRIPTION = /^Handcrafted .+ constructed with pure architectural form and sustainable FSC-certified joinery\.?$/i;
+function cleanText(v, blanks) {
+  const t = String(v == null ? '' : v).trim();
+  if (!t) return '';
+  if ((blanks || []).some(b => b.toLowerCase() === t.toLowerCase())) return '';
+  return t;
+}
+
 function openQuickView(productId) {
   const product = activeProducts.find(p => p.id === productId);
   if (!product) return;
@@ -985,6 +1107,7 @@ function openQuickView(productId) {
 }
 
 function closeQuickView() {
+  closeImageViewer();
   quickViewModal.classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
 }
@@ -995,43 +1118,38 @@ function renderQuickViewModal() {
 
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
 
+  // Only show what the admin actually entered
+  const rawDesc = cleanText(product.description);
+  const desc = LEGACY_DESCRIPTION.test(rawDesc) ? '' : rawDesc;
+  const specs = [
+    ['Dimensions', cleanText(product.dimensions, ['Custom Dimensions'])],
+    ['Seat / Clearance', cleanText(product.seatHeight, ['Standard'])],
+    ['Material', cleanText(product.material, ['Solid Timber & Fabric'])],
+    ['Weight', cleanText(product.weight, ['35 kg'])]
+  ].filter(s => s[1]);
+
   quickViewContent.innerHTML = `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
       <!-- Media Column (Slide-up Option A Bottom Sheet on Mobile) -->
       <div class="flex flex-col gap-2.5 sm:gap-3">
-        <div class="relative w-full h-48 sm:h-auto sm:aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-stone-200">
-                      <img 
-              src="${product.image}" 
-              alt="${product.name}" 
-              class="w-full h-full object-cover"
-            />
-            <div class="absolute top-3 left-3 sm:top-4 sm:left-4">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md rounded-full text-stone-900 shadow">
-                ${product.tag}
-              </span>
-            </div>
-          
-        </div>
+        <button type="button" onclick="openImageViewer()" class="group relative block w-full h-56 sm:h-auto sm:aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 cursor-zoom-in" aria-label="View photo full screen">
+          <img src="${product.image}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+          <span class="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md rounded-full text-stone-900 shadow">${escapeHtml(product.tag)}</span>
+          <span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-stone-800 shadow flex items-center gap-1.5">
+            <i data-lucide="maximize-2" class="w-3 h-3"></i> View
+          </span>
+        </button>
 
-        <!-- Specifications Grid -->
-        <div class="grid grid-cols-2 gap-2 sm:gap-3 text-xs bg-stone-50 p-2.5 sm:p-4 rounded-xl border border-stone-200">
-          <div>
-            <span class="text-stone-400 block font-medium uppercase text-[9px] sm:text-[10px] tracking-wider">Dimensions</span>
-            <span class="text-stone-800 font-medium text-xs sm:text-sm">${product.dimensions}</span>
-          </div>
-          <div>
-            <span class="text-stone-400 block font-medium uppercase text-[9px] sm:text-[10px] tracking-wider">Seat / Clearance</span>
-            <span class="text-stone-800 font-medium text-xs sm:text-sm">${product.seatHeight}</span>
-          </div>
-          <div>
-            <span class="text-stone-400 block font-medium uppercase text-[9px] sm:text-[10px] tracking-wider">Total Weight</span>
-            <span class="text-stone-800 font-medium text-xs sm:text-sm">${product.weight}</span>
-          </div>
-          <div>
-            <span class="text-stone-400 block font-medium uppercase text-[9px] sm:text-[10px] tracking-wider">Craftsmanship</span>
-            <span class="text-stone-800 font-medium text-xs sm:text-sm">FSC Certified Timber</span>
-          </div>
+        ${specs.length ? `
+        <div class="grid grid-cols-2 gap-3 text-xs bg-stone-50 p-3 sm:p-4 rounded-xl border border-stone-200">
+          ${specs.map(([label, value]) => `
+            <div class="min-w-0">
+              <span class="text-stone-400 block font-medium uppercase text-[9px] sm:text-[10px] tracking-wider">${label}</span>
+              <span class="text-stone-800 font-medium text-xs sm:text-sm break-words">${escapeHtml(value)}</span>
+            </div>
+          `).join('')}
         </div>
+        ` : ''}
       </div>
 
       <!-- Details Column -->
@@ -1054,15 +1172,18 @@ function renderQuickViewModal() {
             ` : ''}
           </div>
 
-          <p class="text-[11px] sm:text-xs text-stone-500 mb-3 sm:mb-5 flex items-center gap-1.5">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
-            🚚 Free Delivery on All Orders. Includes 10-year frame warranty.
-          </p>
-
-          <!-- Description -->
-          <div class="text-stone-600 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6 pb-3 sm:pb-6 border-b border-stone-200">
-            ${product.description}
+          <div class="mb-4 sm:mb-5">
+            <span class="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold tracking-wide">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#059669"/><path d="M7 12.6l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Verified by Moke
+            </span>
           </div>
+
+          ${desc ? `
+          <div class="text-stone-600 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6 pb-3 sm:pb-6 border-b border-stone-200">
+            ${escapeHtml(desc).replace(/\n/g, '<br>')}
+          </div>
+          ` : '<div class="mb-4 sm:mb-6 border-b border-stone-200"></div>'}
 
           <!-- Color / Finish Selector -->
           <div class="mb-6">
@@ -1082,14 +1203,6 @@ function renderQuickViewModal() {
             </div>
           </div>
 
-          <!-- Will it Fit Accordion -->
-          <div class="bg-amber-50/60 border border-amber-200/60 rounded-xl p-3.5 mb-6 text-xs text-stone-700 flex items-start gap-2.5">
-            <i data-lucide="ruler" class="w-4 h-4 text-amber-900 shrink-0 mt-0.5"></i>
-            <div>
-              <strong class="font-medium text-amber-950 block">Will It Fit Your Space?</strong>
-              Requires minimum 80cm doorway clearance for standard delivery. White-glove assembly available at checkout.
-            </div>
-          </div>
         </div>
 
         <!-- Quantity & Add to Cart -->
@@ -1109,6 +1222,182 @@ function renderQuickViewModal() {
       </div>
     </div>
   `;
+}
+
+// ---------- Full-screen photo viewer (tap the photo in a product) ----------
+let _ivApi = null;
+
+function closeImageViewer() {
+  const v = document.getElementById('image-viewer');
+  if (v) v.remove();
+  _ivApi = null;
+  document.removeEventListener('keydown', imageViewerKey, true);
+}
+
+function imageViewerKey(e) {
+  if (e.key === 'Escape') {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    closeImageViewer();
+  } else if (_ivApi && (e.key === '+' || e.key === '=')) {
+    e.preventDefault();
+    _ivApi.step(1);
+  } else if (_ivApi && (e.key === '-' || e.key === '_')) {
+    e.preventDefault();
+    _ivApi.step(-1);
+  } else if (_ivApi && e.key === '0') {
+    e.preventDefault();
+    _ivApi.fit();
+  }
+}
+
+function openImageViewer() {
+  const product = state.activeQuickView;
+  if (!product || !product.image) return;
+  closeImageViewer();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'image-viewer';
+  overlay.className = 'fixed inset-0 z-[70] bg-stone-950 flex flex-col';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Photo viewer');
+  overlay.innerHTML = `
+    <div class="relative z-10 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 text-white bg-gradient-to-b from-black/70 to-transparent" style="padding-top: max(1rem, env(safe-area-inset-top));">
+      <div class="min-w-0">
+        <p class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-0.5 truncate">Moke Collection / <span id="iv-cat"></span></p>
+        <p id="iv-title" class="font-serif text-xl sm:text-2xl truncate"></p>
+      </div>
+      <button type="button" id="iv-close" class="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="Close photo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div id="iv-stage" class="flex-1 overflow-auto flex p-2 sm:p-6 select-none" style="touch-action: pan-x pan-y pinch-zoom;">
+      <img id="iv-img" alt="" draggable="false" class="m-auto max-w-full max-h-full object-contain rounded-lg cursor-zoom-in" />
+    </div>
+
+    <div class="absolute left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-black/65 backdrop-blur-md rounded-full p-1 text-white shadow-2xl border border-white/10" style="bottom: calc(5.75rem + env(safe-area-inset-bottom));">
+      <button type="button" id="iv-out" class="w-9 h-9 rounded-full hover:bg-white/15 text-xl leading-none transition" aria-label="Zoom out">&minus;</button>
+      <span id="iv-pct" class="w-12 text-center text-xs font-semibold tabular-nums">100%</span>
+      <button type="button" id="iv-in" class="w-9 h-9 rounded-full hover:bg-white/15 text-xl leading-none transition" aria-label="Zoom in">+</button>
+      <button type="button" id="iv-fit" class="ml-1 px-3.5 h-9 rounded-full hover:bg-white/15 text-[11px] font-semibold uppercase tracking-wider transition">Fit</button>
+    </div>
+
+    <div class="relative z-10 bg-stone-900 border-t border-white/10 px-5 sm:px-8 py-4 flex items-center justify-between gap-4" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
+      <div class="min-w-0 text-white">
+        <p id="iv-price" class="text-lg font-semibold leading-tight"></p>
+        <p id="iv-color" class="text-[11px] text-white/50 truncate mt-0.5"></p>
+      </div>
+      <button type="button" id="iv-add" class="shrink-0 px-6 sm:px-8 py-3 bg-amber-700 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold uppercase tracking-widest transition">Add to bag</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const $ = (id) => overlay.querySelector(id);
+  const img = $('#iv-img');
+  const stage = $('#iv-stage');
+  const pct = $('#iv-pct');
+
+  $('#iv-cat').textContent = product.category || '';
+  $('#iv-title').textContent = product.name || '';
+  $('#iv-price').textContent = `${(product.price || 0).toLocaleString()} Birr`;
+  const colorName = product.colorNames ? product.colorNames[state.selectedColorIndex] : '';
+  $('#iv-color').textContent = colorName ? `Selected: ${colorName}` : '';
+  img.alt = product.name || 'Product photo';
+  img.src = product.image;
+
+  const MAX = 4, STEP = 0.75;
+  let scale = 1;
+  let drag = null;
+  let moved = false;
+
+  const focusPoint = () => {
+    if (scale === 1 || !img.offsetWidth) return [0.5, 0.5];
+    const fx = (stage.scrollLeft + stage.clientWidth / 2) / img.offsetWidth;
+    const fy = (stage.scrollTop + stage.clientHeight / 2) / img.offsetHeight;
+    return [Math.min(1, Math.max(0, fx)), Math.min(1, Math.max(0, fy))];
+  };
+
+  const setScale = (next, fx, fy) => {
+    scale = Math.min(MAX, Math.max(1, next));
+    pct.textContent = Math.round(scale * 100) + '%';
+    if (scale === 1) {
+      img.style.maxWidth = '';
+      img.style.maxHeight = '';
+      img.style.width = '';
+      img.style.height = '';
+      img.classList.add('cursor-zoom-in');
+      img.classList.remove('cursor-grab');
+    } else {
+      img.style.maxWidth = 'none';
+      img.style.maxHeight = 'none';
+      img.style.width = (scale * 100) + '%';
+      img.style.height = 'auto';
+      img.classList.remove('cursor-zoom-in');
+      img.classList.add('cursor-grab');
+      requestAnimationFrame(() => {
+        stage.scrollLeft = fx * img.offsetWidth - stage.clientWidth / 2;
+        stage.scrollTop = fy * img.offsetHeight - stage.clientHeight / 2;
+      });
+    }
+  };
+
+  _ivApi = {
+    step: (dir) => { const [fx, fy] = focusPoint(); setScale(scale + dir * STEP, fx, fy); },
+    fit: () => setScale(1, 0.5, 0.5)
+  };
+
+  $('#iv-in').addEventListener('click', () => _ivApi.step(1));
+  $('#iv-out').addEventListener('click', () => _ivApi.step(-1));
+  $('#iv-fit').addEventListener('click', () => _ivApi.fit());
+  $('#iv-close').addEventListener('click', closeImageViewer);
+  $('#iv-add').addEventListener('click', () => addQuickViewToCart());
+
+  // click toggles zoom at the clicked spot (ignored after a drag)
+  img.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (moved) { moved = false; return; }
+    if (scale === 1) {
+      const rect = img.getBoundingClientRect();
+      setScale(2.5, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+    } else {
+      setScale(1, 0.5, 0.5);
+    }
+  });
+
+  // mouse drag to move around when zoomed (touch uses normal scrolling)
+  img.addEventListener('pointerdown', (e) => {
+    if (scale <= 1 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    moved = false;
+    img.setPointerCapture(e.pointerId);
+    img.style.cursor = 'grabbing';
+  });
+  img.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    stage.scrollLeft = drag.left - dx;
+    stage.scrollTop = drag.top - dy;
+  });
+  const endDrag = () => { if (drag) { drag = null; img.style.cursor = ''; } };
+  img.addEventListener('pointerup', endDrag);
+  img.addEventListener('pointercancel', endDrag);
+
+  // trackpad pinch / Ctrl + wheel zoom
+  stage.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const [fx, fy] = focusPoint();
+    setScale(scale * (e.deltaY < 0 ? 1.12 : 0.89), fx, fy);
+  }, { passive: false });
+
+  // clicking the dark area (when not zoomed) closes the viewer
+  stage.addEventListener('click', () => { if (scale === 1) closeImageViewer(); });
+
+  document.addEventListener('keydown', imageViewerKey, true);
+  $('#iv-close').focus();
 }
 
 function selectQuickViewColor(idx) {
@@ -1297,3 +1586,88 @@ function showToast(message) {
     toastEl.classList.add('opacity-0', 'translate-y-4');
   }, 2800);
 }
+
+
+// =====================================================================
+// SITE SETTINGS: contact, location and delivery info (edited in the admin)
+// =====================================================================
+const SITE_DEFAULTS = {
+  phone: '+251966464039',
+  whatsapp: '+251966464039',
+  telegram: '',
+  instagram: '',
+  tiktok: '',
+  facebook: '',
+  twitter: '',
+  address: 'Bishoftu, Ethiopia',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Bishoftu%2C+Ethiopia',
+  hours: 'Mon - Sat: 8:00 AM - 6:00 PM',
+  deliveryAreas: 'Bishoftu, Addis Ababa and Adama',
+  deliveryTimes: 'Deliveries start at 8:00 AM, Monday to Saturday',
+  deliveryNote: 'After your payment is verified, we call you to agree on the delivery day and time.'
+};
+
+function siteEtDigits(v) {
+  let d = String(v || '').replace(/[^\d]/g, '');
+  if (d.length === 10 && d.startsWith('0')) d = '251' + d.slice(1); // local format -> international
+  return d;
+}
+
+function siteLinks(s) {
+  const phone = siteEtDigits(s.phone);
+  const wa = siteEtDigits(s.whatsapp);
+  const tg = String(s.telegram || '').replace(/^(https?:\/\/)?(t\.me\/|telegram\.me\/)?@?/i, '').replace(/[^A-Za-z0-9_]/g, '');
+  const ig = String(s.instagram || '').replace(/^(https?:\/\/)?(www\.)?(instagram\.com\/)?@?/i, '').replace(/[^A-Za-z0-9_.]/g, '');
+  const tk = String(s.tiktok || '').replace(/^(https?:\/\/)?(www\.)?(tiktok\.com\/)?@?/i, '').replace(/[^A-Za-z0-9_.]/g, '');
+  const tw = String(s.twitter || '').replace(/^(https?:\/\/)?(www\.)?(twitter\.com\/|x\.com\/)?@?/i, '').replace(/[^A-Za-z0-9_]/g, '');
+  const fbRaw = String(s.facebook || '').trim();
+  const fbSlug = fbRaw.replace(/^@/, '').replace(/[^A-Za-z0-9.\-]/g, '');
+  const fb = /^https:\/\/(www\.|m\.)?(facebook|fb)\.com\//i.test(fbRaw) ? fbRaw : (fbSlug ? 'https://facebook.com/' + fbSlug : '');
+  const maps = /^https:\/\//i.test(String(s.mapsUrl || '').trim()) ? String(s.mapsUrl).trim() : '';
+  return {
+    call: phone ? 'tel:+' + phone : '',
+    whatsapp: wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello Moke Furniture, I have a question.') : '',
+    telegram: tg ? 'https://t.me/' + tg : '',
+    instagram: ig ? 'https://instagram.com/' + ig : '',
+    tiktok: tk ? 'https://www.tiktok.com/@' + tk : '',
+    facebook: fb,
+    twitter: tw ? 'https://x.com/' + tw : '',
+    maps: maps
+  };
+}
+
+function applySiteSettings(overrides) {
+  if (overrides) {
+    try { localStorage.setItem('moke_site_settings', JSON.stringify(overrides)); } catch (e) {}
+  }
+  const s = { ...SITE_DEFAULTS, ...(overrides || {}) };
+  const links = siteLinks(s);
+
+  document.querySelectorAll('[data-site-text]').forEach(el => {
+    const value = String(s[el.getAttribute('data-site-text')] || '').trim();
+    el.textContent = value;
+    const wrap = el.closest('[data-site-wrap]');
+    if (wrap) wrap.classList.toggle('hidden', !value);
+  });
+
+  document.querySelectorAll('[data-site-link]').forEach(el => {
+    const href = links[el.getAttribute('data-site-link')];
+    const wrap = el.closest('[data-site-wrap]') || el;
+    if (href) {
+      el.setAttribute('href', href);
+      wrap.classList.remove('hidden');
+    } else {
+      el.removeAttribute('href');
+      wrap.classList.add('hidden');
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('moke_site_settings') || 'null'); } catch (e) {}
+  applySiteSettings(cached);
+  if (window.MokeCloud && typeof MokeCloud.onSiteSettings === 'function') {
+    MokeCloud.onSiteSettings(applySiteSettings);
+  }
+});
