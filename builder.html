@@ -197,6 +197,9 @@
           <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Orders (<span id="db-orders-badge">0</span>)
           <span id="pending-alert-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
         </button>
+        <button onclick="openSettingsModal()" class="px-3.5 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition flex items-center gap-1.5 shadow">
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i> Store Settings
+        </button>
         <button onclick="openFeedbackModal()" class="px-3.5 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition flex items-center gap-1.5 shadow relative">
           💬 Feedback <span id="unread-badge-hdr" class="hidden ml-1 bg-red-500 text-white text-[9px] rounded-full px-1.5 py-0.5">0</span>
         </button>
@@ -457,7 +460,7 @@
               </select>
             </div>
             <div>
-              <label for="prod-material" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Full Material Description</label>
+              <label for="prod-material" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Full Material Description <span class="normal-case font-normal text-stone-400">(optional)</span></label>
               <input 
                 id="prod-material" 
                 type="text" 
@@ -471,7 +474,7 @@
           <!-- Dimensions & Specs -->
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label for="prod-dimensions" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Dimensions (W × D × H)</label>
+              <label for="prod-dimensions" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Dimensions (W × D × H) <span class="normal-case font-normal text-stone-400">(optional)</span></label>
               <input 
                 id="prod-dimensions" 
                 type="text" 
@@ -481,14 +484,30 @@
               />
             </div>
             <div>
-              <label for="prod-seat" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Seat / Clearance</label>
+              <label for="prod-seat" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Seat / Clearance <span class="normal-case font-normal text-stone-400">(optional)</span></label>
               <input 
                 id="prod-seat" 
                 type="text" 
                 placeholder="e.g. 44 cm" 
+                oninput="updateLivePreview()"
                 class="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-stone-900"
               />
             </div>
+          </div>
+
+          <!-- Description (optional) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="prod-desc" class="block text-xs uppercase tracking-wider font-semibold text-stone-700">Description <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+              <span id="prod-desc-count" class="text-[11px] text-stone-400">0 / 600</span>
+            </div>
+            <textarea
+              id="prod-desc"
+              rows="4"
+              maxlength="600"
+              placeholder="Write about this piece only if you want to. Leave it empty and the store shows no description."
+              class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-stone-900 resize-none"
+              oninput="document.getElementById('prod-desc-count').textContent = this.value.length + ' / 600'; updateLivePreview()"></textarea>
           </div>
 
           <!-- Submit Button -->
@@ -505,7 +524,7 @@
       <div id="preview-section" class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
         <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm">
           <div class="flex items-center justify-between mb-4 pb-2 border-b border-stone-100">
-            <h3 class="font-serif text-lg text-stone-900">Live Card Preview</h3>
+            <h3 class="font-serif text-lg text-stone-900">Live Preview</h3>
             <span class="text-[10px] font-mono uppercase bg-stone-100 text-stone-600 px-2 py-0.5 rounded">Store Appearance</span>
           </div>
 
@@ -943,9 +962,13 @@
       document.getElementById('prod-price').value = p.price;
       document.getElementById('prod-orig-price').value = p.originalPrice || '';
       document.getElementById('prod-material-tag').value = p.filterTag || 'boucle';
-      document.getElementById('prod-material').value = p.material || '';
-      document.getElementById('prod-dimensions').value = p.dimensions || '';
-      document.getElementById('prod-seat').value = p.seatHeight || '';
+      document.getElementById('prod-material').value = (p.material && p.material !== 'Solid Timber & Fabric') ? p.material : '';
+      document.getElementById('prod-dimensions').value = (p.dimensions && p.dimensions !== 'Custom Dimensions') ? p.dimensions : '';
+      document.getElementById('prod-seat').value = (p.seatHeight && p.seatHeight !== 'Standard') ? p.seatHeight : '';
+      const legacyDesc = /^Handcrafted .+ constructed with pure architectural form and sustainable FSC-certified joinery\.?$/i;
+      const descValue = (p.description && !legacyDesc.test(p.description.trim())) ? p.description : '';
+      document.getElementById('prod-desc').value = descValue;
+      document.getElementById('prod-desc-count').textContent = descValue.length + ' / 600';
       document.getElementById('prod-image').value = p.image || '';
 
       if (p.colors && p.colors[0]) {
@@ -992,6 +1015,7 @@
       updateColorSwatches();
 
       document.getElementById('product-form').reset();
+      document.getElementById('prod-desc-count').textContent = '0 / 600';
       document.getElementById('edit-product-id').value = '';
       document.getElementById('form-heading').textContent = 'Add New Furniture Piece';
       document.getElementById('cancel-edit-btn').classList.add('hidden');
@@ -1027,9 +1051,10 @@
       const origPriceVal = document.getElementById('prod-orig-price').value;
       const originalPrice = origPriceVal ? parseFloat(origPriceVal) : null;
       const filterTag = document.getElementById('prod-material-tag').value;
-      const material = document.getElementById('prod-material').value.trim() || 'Solid Timber & Fabric';
-      const dimensions = document.getElementById('prod-dimensions').value.trim() || 'Custom Dimensions';
-      const seatHeight = document.getElementById('prod-seat').value.trim() || 'Standard';
+      const material = document.getElementById('prod-material').value.trim();
+      const dimensions = document.getElementById('prod-dimensions').value.trim();
+      const seatHeight = document.getElementById('prod-seat').value.trim();
+      const description = document.getElementById('prod-desc').value.trim();
       const image = document.getElementById('prod-image').value.trim();
 
       const color1 = document.getElementById('color-picker-1')?.value || '#D4B996';
@@ -1059,6 +1084,8 @@
             material,
             dimensions,
             seatHeight,
+            description,
+            weight: (catalog[idx].weight === '35 kg' ? '' : (catalog[idx].weight || '')),
             image,
             colors: [color1, color2],
             colorNames: [colorName1, colorName2]
@@ -1080,12 +1107,12 @@
           filterTag,
           dimensions,
           seatHeight,
-          weight: '35 kg',
+          weight: '',
           colors: [color1, color2],
           colorNames: [colorName1, colorName2],
           image,
           hidden: false,
-          description: `Handcrafted ${name} constructed with pure architectural form and sustainable FSC-certified joinery.`
+          description
         };
         catalog.unshift(newPiece);
         pieceToSave = newPiece;
@@ -1102,35 +1129,75 @@
       alert(`Saved! "${name}" (${price.toLocaleString()} Birr) is now synced to the Cloud and live on your store.`);
     }
 
-    function updateLivePreview() {
-      const name = document.getElementById('prod-name').value || 'Moke Signature Piece';
-      const price = parseFloat(document.getElementById('prod-price').value) || 1850;
-      const origPrice = parseFloat(document.getElementById('prod-orig-price').value) || null;
-      const tag = document.getElementById('prod-tag').value || 'Bestseller';
-      const image = document.getElementById('prod-image').value || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80';
-      const category = document.querySelector('input[name="category"]:checked')?.value || 'sofas';
-      const material = document.getElementById('prod-material').value || 'Textured Bouclé & White Oak';
+    function escHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
+    function updateLivePreview() {
+      const val = (id) => (document.getElementById(id)?.value || '');
+      const FALLBACK = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80';
+
+      const name = val('prod-name').trim() || 'Moke Signature Piece';
+      const price = parseFloat(val('prod-price')) || 1850;
+      const origPrice = parseFloat(val('prod-orig-price')) || null;
+      const tag = val('prod-tag') || 'Bestseller';
+      const image = val('prod-image') || FALLBACK;
+      const category = document.querySelector('input[name="category"]:checked')?.value || 'sofas';
+      const material = val('prod-material').trim();
+      const dims = val('prod-dimensions').trim();
+      const seat = val('prod-seat').trim();
+      const desc = val('prod-desc').trim();
+      const colors = [
+        [val('color-picker-1') || '#D4B996', val('color-name-1').trim() || 'Natural'],
+        [val('color-picker-2') || '#262626', val('color-name-2').trim() || 'Charcoal']
+      ];
+      const specs = [['Dimensions', dims], ['Seat / Clearance', seat], ['Material', material]].filter(s => s[1]);
       const discount = origPrice && origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : null;
 
       document.getElementById('preview-card-slot').innerHTML = `
+        <p class="text-[10px] uppercase tracking-widest font-semibold text-stone-400 mb-2">1. Product card</p>
         <div class="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-sm max-w-sm mx-auto">
           <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden">
-            <img src="${image}" alt="${name}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80'" />
+            <img src="${escHtml(image)}" alt="${escHtml(name)}" class="w-full h-full object-cover" onerror="this.src='${FALLBACK}'" />
             <div class="absolute top-3 left-3 flex flex-col gap-1">
-              <span class="px-2.5 py-1 text-[10px] font-semibold uppercase bg-white/95 rounded-full shadow-sm text-stone-900">${tag}</span>
+              <span class="px-2.5 py-1 text-[10px] font-semibold uppercase bg-white/95 rounded-full shadow-sm text-stone-900">${escHtml(tag)}</span>
               ${discount ? `<span class="px-2 py-0.5 text-[9px] font-bold uppercase bg-amber-800 text-white rounded-full">Save ${discount}%</span>` : ''}
             </div>
           </div>
           <div class="p-4">
-            <span class="text-[10px] uppercase font-semibold text-stone-400 block mb-0.5">${category}</span>
-            <h4 class="font-serif text-base text-stone-900 mb-1">${name}</h4>
-            <p class="text-xs text-stone-500 mb-2">${material}</p>
+            <span class="text-[10px] uppercase font-semibold text-stone-400 block mb-0.5">${escHtml(category)}</span>
+            <h4 class="font-serif text-base text-stone-900 mb-1">${escHtml(name)}</h4>
+            ${material ? `<p class="text-xs text-stone-500 mb-2">${escHtml(material)}</p>` : '<div class="mb-2"></div>'}
             <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
               <span class="font-semibold text-stone-900 text-sm">${price.toLocaleString()} Birr</span>
               ${origPrice ? `<span class="text-xs text-stone-400 line-through">${origPrice.toLocaleString()} Birr</span>` : ''}
             </div>
           </div>
+        </div>
+
+        <p class="text-[10px] uppercase tracking-widest font-semibold text-stone-400 mt-6 mb-2">2. Product page (opens when a customer taps the card)</p>
+        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 max-w-sm mx-auto">
+          <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-stone-100 border border-stone-200 mb-4">
+            <img src="${escHtml(image)}" alt="" class="w-full h-full object-cover" onerror="this.src='${FALLBACK}'" />
+            <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-white/90 text-[9px] font-semibold uppercase tracking-wider text-stone-800 shadow">Tap to view full screen</span>
+          </div>
+          <span class="text-[10px] uppercase tracking-widest font-semibold text-stone-400">Moke Collection / ${escHtml(category)}</span>
+          <h4 class="font-serif text-xl text-stone-900 mt-0.5">${escHtml(name)}</h4>
+          <div class="flex items-baseline gap-2 mt-1 mb-2">
+            <span class="text-lg font-semibold text-stone-900">${price.toLocaleString()} Birr</span>
+            ${origPrice ? `<span class="text-xs text-stone-400 line-through">${origPrice.toLocaleString()} Birr</span>` : ''}
+          </div>
+          <span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 mb-3 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#059669"/><path d="M7 12.6l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified by Moke</span>
+          ${desc
+            ? `<p class="text-xs text-stone-600 leading-relaxed pb-3 mb-3 border-b border-stone-200">${escHtml(desc).replace(/\n/g, '<br>')}</p>`
+            : `<p class="text-[11px] text-stone-400 italic pb-3 mb-3 border-b border-stone-200">No description. Nothing will be shown here on the store.</p>`}
+          <div class="flex items-center gap-2 mb-3">
+            ${colors.map(([c, n]) => `<span class="flex items-center gap-1.5 text-[11px] text-stone-600"><span class="w-5 h-5 rounded-full border border-stone-300" style="background:${escHtml(c)}"></span>${escHtml(n)}</span>`).join('')}
+          </div>
+          ${specs.length ? `
+            <div class="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-xl border border-stone-200">
+              ${specs.map(([l, v]) => `<div class="min-w-0"><span class="block text-[9px] uppercase tracking-wider text-stone-400 font-medium">${l}</span><span class="text-stone-800 font-medium break-words">${escHtml(v)}</span></div>`).join('')}
+            </div>` : ''}
         </div>
       `;
 
@@ -1302,7 +1369,7 @@
                 </td>
                 <td class="px-4 py-3 text-center">
                   ${order.receiptUrl ? `
-                    <button type="button" onclick="viewPaymentReceipt('${order.receiptUrl}')" class="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-[11px] font-medium border border-stone-300 transition">
+                    <button type="button" onclick="viewPaymentReceiptById('${order.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-[11px] font-medium border border-stone-300 transition">
                       <i data-lucide="image" class="w-3.5 h-3.5"></i> View Proof
                     </button>
                   ` : `
@@ -1366,7 +1433,7 @@
     }
 
     async function deleteDatabaseOrder(id) {
-      if (confirm('Delete this order record permanently?')) {
+      if (confirm('Delete this order and its payment receipt permanently? This cannot be undone.\n\nTip: export a backup first if you may need it later.')) {
         if (window.MokeCloud && typeof MokeCloud.deleteOrder === 'function') {
           await MokeCloud.deleteOrder(id);
           cloudOrders = cloudOrders.filter(o => o.id !== id);
@@ -1379,12 +1446,22 @@
       }
     }
 
+    function viewPaymentReceiptById(id) {
+      const o = (typeof cloudOrders !== 'undefined' ? cloudOrders : []).find(x => x.id === id) ||
+                (window.MokeDB ? MokeDB.getOrders().find(x => x.id === id) : null);
+      if (o && o.receiptUrl) viewPaymentReceipt(o.receiptUrl);
+    }
+
     function viewPaymentReceipt(url) {
       const modal = document.getElementById('receipt-modal');
       const img = document.getElementById('receipt-modal-img');
       const link = document.getElementById('receipt-modal-link');
       if (img) img.src = url;
-      if (link) link.href = url;
+      if (link) {
+        link.href = url;
+        if (url.startsWith('data:')) link.setAttribute('download', 'payment-receipt.jpg');
+        else link.removeAttribute('download');
+      }
       if (modal) modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -1661,6 +1738,115 @@
     }
   </script>
   <!-- /FEEDBACK VIEWER MODAL -->
+  <!-- STORE SETTINGS MODAL (contact, location, delivery) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm" onclick="closeSettingsModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
+      <div class="flex items-start justify-between p-6 sm:p-8 pb-4 border-b border-stone-200 sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="font-serif text-2xl text-stone-900">Store Settings</h3>
+          <span class="text-xs text-stone-500">Contact, location and delivery shown on your store. Changes go live right after you save.</span>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 -mr-2 text-stone-400 hover:text-stone-900 rounded-full hover:bg-stone-100 transition" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-7">
+        <div>
+          <h4 class="text-sm font-semibold text-stone-900 mb-3">Delivery</h4>
+          <div class="space-y-4">
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Areas you deliver to</label>
+            <textarea id="set-deliveryAreas" rows="2" placeholder="e.g. Bishoftu, Addis Ababa and Adama" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900"></textarea>
+            <p class="text-[11px] text-stone-400 mt-1">List the cities or areas, or write something like "Call us for other areas".</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Delivery times</label>
+            <textarea id="set-deliveryTimes" rows="2" placeholder="e.g. Deliveries start at 8:00 AM, Monday to Saturday" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900"></textarea>
+            
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Delivery note (optional)</label>
+            <textarea id="set-deliveryNote" rows="2" placeholder="e.g. We call you to agree on the delivery day." class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900"></textarea>
+            
+          </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-semibold text-stone-900 mb-3">Contact</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Phone number</label>
+            <input type="text" id="set-phone" placeholder="+251..." class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">WhatsApp number</label>
+            <input type="text" id="set-whatsapp" placeholder="+251..." class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">Leave empty to hide the WhatsApp button.</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Telegram username</label>
+            <input type="text" id="set-telegram" placeholder="@yourname" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">Optional.</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Instagram username</label>
+            <input type="text" id="set-instagram" placeholder="@yourname" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">Optional.</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">TikTok username</label>
+            <input type="text" id="set-tiktok" placeholder="@yourname" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">Optional.</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Facebook page</label>
+            <input type="text" id="set-facebook" placeholder="page name or full link" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">Optional.</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">X (Twitter) username</label>
+            <input type="text" id="set-twitter" placeholder="@yourname" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">Optional.</p>
+          </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-semibold text-stone-900 mb-3">Location</h4>
+          <div class="space-y-4">
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Address</label>
+            <input type="text" id="set-address" placeholder="e.g. Bishoftu, near ..." class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Google Maps link</label>
+            <input type="text" id="set-mapsUrl" placeholder="https://maps.app.goo.gl/..." class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            <p class="text-[11px] text-stone-400 mt-1">In Google Maps: open your studio, tap Share, then Copy link. It must start with https://</p>
+          </div>
+            <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Opening hours</label>
+            <input type="text" id="set-hours" placeholder="e.g. Mon - Sat: 8:00 AM - 6:00 PM" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900" />
+            
+          </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <span id="settings-status" class="text-xs text-stone-500"></span>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeSettingsModal()" class="px-5 py-3 bg-white border border-stone-300 text-stone-700 rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 transition">Close</button>
+            <button type="button" id="settings-save-btn" onclick="saveSettings()" class="px-6 py-3 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition">Save settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- RECEIPT LIGHTBOX ZOOM MODAL -->
   <div id="receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm" onclick="closeReceiptModal()">
     <div class="relative bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl text-center" onclick="event.stopPropagation()">
@@ -1683,5 +1869,71 @@
   </div>
 
   <!-- /DATABASE MODAL -->
+
+  <script>
+    // ---- Store settings (contact, location, delivery) ----
+    var SETTINGS_DEFAULTS = {
+  phone: '+251966464039',
+  whatsapp: '+251966464039',
+  telegram: '',
+  instagram: '',
+  tiktok: '',
+  facebook: '',
+  twitter: '',
+  address: 'Bishoftu, Ethiopia',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Bishoftu%2C+Ethiopia',
+  hours: 'Mon - Sat: 8:00 AM - 6:00 PM',
+  deliveryAreas: 'Bishoftu, Addis Ababa and Adama',
+  deliveryTimes: 'Deliveries start at 8:00 AM, Monday to Saturday',
+  deliveryNote: 'After your payment is verified, we call you to agree on the delivery day and time.'
+};
+    var SETTINGS_FIELDS = ['phone', 'whatsapp', 'telegram', 'instagram', 'tiktok', 'facebook', 'twitter', 'address', 'mapsUrl', 'hours', 'deliveryAreas', 'deliveryTimes', 'deliveryNote'];
+
+    async function openSettingsModal() {
+      var modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('settings-status').textContent = 'Loading...';
+      var saved = null;
+      if (window.MokeCloud && typeof MokeCloud.getSiteSettings === 'function') {
+        saved = await MokeCloud.getSiteSettings();
+      }
+      var values = Object.assign({}, SETTINGS_DEFAULTS, saved || {});
+      SETTINGS_FIELDS.forEach(function (k) {
+        var el = document.getElementById('set-' + k);
+        if (el) el.value = values[k] || '';
+      });
+      document.getElementById('settings-status').textContent = saved ? '' : 'Showing the default values. Save to publish them.';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      var modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveSettings() {
+      var data = {};
+      SETTINGS_FIELDS.forEach(function (k) {
+        var el = document.getElementById('set-' + k);
+        data[k] = el ? el.value.trim() : '';
+      });
+      if (data.mapsUrl && !/^https:\/\//i.test(data.mapsUrl)) {
+        document.getElementById('settings-status').textContent = 'The Google Maps link must start with https://';
+        return;
+      }
+      var btn = document.getElementById('settings-save-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      var ok = false;
+      if (window.MokeCloud && typeof MokeCloud.saveSiteSettings === 'function') {
+        ok = await MokeCloud.saveSiteSettings(data);
+      }
+      btn.disabled = false;
+      btn.textContent = 'Save settings';
+      document.getElementById('settings-status').textContent = ok ? 'Saved. Your store now shows these details.' : 'Could not save. Please check your connection and try again.';
+    }
+  </script>
 </body>
 </html>
