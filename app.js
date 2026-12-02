@@ -75,7 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
   setupEventListeners();
   setupIcons();
 
-  // Initialize Customer Auth & Order Tracker
+  if (window.MokeI18N && window.MokeI18N.lang === 'am') {
+    window.MokeI18N.apply('am');
+  }
   initCustomerAuth();
   initCustomerOrdersTracker();
   initScrollReveal();
@@ -278,7 +280,7 @@ function resumePendingCheckout() {
 
 function openCheckoutModal() {
   if (state.cart.length === 0) {
-    showToast('Your shopping bag is currently empty.');
+    showToast(_t('cart.empty', 'Your shopping cart is currently empty.'));
     return;
   }
 
@@ -527,6 +529,10 @@ function initCustomerAuth() {
   }
 }
 
+function _t(key, fallback) {
+  return (window.MokeI18N && typeof window.MokeI18N.t === 'function') ? window.MokeI18N.t(key, fallback) : fallback;
+}
+
 function updateAuthUI() {
   const container = document.getElementById('auth-header-container');
   const mobileAuthBtn = document.getElementById('mobile-auth-btn');
@@ -538,23 +544,23 @@ function updateAuthUI() {
     container.innerHTML = `
       <button onclick="handleCustomerSignOut()" class="hidden md:flex h-9 text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-950 px-3.5 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white transition items-center gap-1.5 shadow-sm" title="Log Out">
         <i data-lucide="log-out" class="w-3.5 h-3.5 text-stone-400"></i>
-        <span>Log Out</span>
+        <span>${_t('nav.logout', 'Log Out')}</span>
       </button>
     `;
     if (mobileAuthBtn) {
-      mobileAuthBtn.innerHTML = `<i data-lucide="log-out" class="w-4 h-4 text-stone-400"></i> Log Out`;
+      mobileAuthBtn.innerHTML = `<i data-lucide="log-out" class="w-4 h-4 text-stone-400"></i> ${_t('nav.logout', 'Log Out')}`;
       mobileAuthBtn.className = "text-left flex items-center gap-2 text-stone-400 hover:text-white font-medium";
       mobileAuthBtn.onclick = () => { toggleMobileMenu(); handleCustomerSignOut(); };
     }
   } else {
     container.innerHTML = `
-      <button id="auth-btn" onclick="openAuthModal('login')" class="text-xs font-semibold uppercase tracking-wider text-stone-800 hover:text-stone-950 px-3 py-2 rounded-full border border-stone-200 hover:bg-stone-100 transition flex items-center gap-1.5">
+      <button id="auth-btn" onclick="openAuthModal('login')" class="h-9 text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-950 px-3 sm:px-3.5 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white transition flex items-center gap-1.5 shadow-sm">
         <i data-lucide="user" class="w-3.5 h-3.5"></i>
-        <span>Log In</span>
+        <span>${_t('nav.login', 'Log In')}</span>
       </button>
     `;
     if (mobileAuthBtn) {
-      mobileAuthBtn.innerHTML = `<i data-lucide="user" class="w-4 h-4"></i> Log In / Sign Up`;
+      mobileAuthBtn.innerHTML = `<i data-lucide="user" class="w-4 h-4"></i> ${_t('nav.loginSignup', 'Log In / Sign Up')}`;
       mobileAuthBtn.className = "text-left flex items-center gap-2 text-amber-400 hover:text-amber-300 font-semibold";
       mobileAuthBtn.onclick = () => { toggleMobileMenu(); openAuthModal('login'); };
     }
@@ -1041,7 +1047,7 @@ function renderProductCard(product) {
           </span>
           ${discount ? `
             <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wide uppercase bg-amber-800 text-white rounded-full shadow-sm w-fit">
-              Save ${discount}%
+              ${_t('word.save', 'Save')} ${discount}%
             </span>
           ` : ''}
         </div>
@@ -1051,7 +1057,7 @@ function renderProductCard(product) {
           <button 
             onclick="event.stopPropagation(); openQuickView('${product.id}')"
             class="flex-1 py-2.5 px-4 bg-white/95 hover:bg-white text-stone-900 text-xs font-medium uppercase tracking-wider rounded-xl backdrop-blur-sm shadow-md transition flex items-center justify-center gap-1.5">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Quick View
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> ${_t('qv.quickView', 'Quick View')}
           </button>
           <button 
             onclick="event.stopPropagation(); quickAddToCart('${product.id}')"
@@ -1076,9 +1082,9 @@ function renderProductCard(product) {
         <!-- Bottom Row: Clean Price -->
         <div class="pt-1.5 sm:pt-2 border-t border-stone-100 flex items-center justify-between">
           <div class="flex items-baseline gap-1.5 sm:gap-2">
-            <span class="text-xs sm:text-base font-semibold text-stone-900">${product.price.toLocaleString()} Birr</span>
+            <span class="text-xs sm:text-base font-semibold text-stone-900">${product.price.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
             ${product.originalPrice ? `
-              <span class="text-[10px] sm:text-xs text-stone-400 line-through">${product.originalPrice.toLocaleString()} Birr</span>
+              <span class="text-[10px] sm:text-xs text-stone-400 line-through">${product.originalPrice.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
             ` : ''}
           </div>
         </div>
@@ -1162,9 +1168,9 @@ function renderSection(category) {
   if (items.length === 0) {
     gridEl.innerHTML = `
       <div class="col-span-full py-12 text-center text-stone-400">
-        <p class="font-serif text-lg text-stone-700 mb-1">No pieces found in this material</p>
+        <p class="font-serif text-lg text-stone-700 mb-1">${_t('empty.material', 'No pieces found in this material')}</p>
         <button onclick="setSectionFilter('${category}', 'all')" class="text-xs uppercase tracking-wider text-amber-900 font-semibold underline mt-2">
-          View all ${category}
+          ${_t('empty.viewAll', 'View all')} ${_t('cat.' + category, category)}
         </button>
       </div>
     `;
@@ -1188,7 +1194,7 @@ function renderSection(category) {
             <button 
               onclick="toggleSectionExpand('${category}')" 
               class="px-8 py-3.5 bg-stone-900 hover:bg-stone-800 text-white rounded-full text-xs font-semibold uppercase tracking-widest transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 inline-flex items-center gap-2.5">
-              <span>See More</span>
+              <span>${_t('btn.seeMore', 'See More')}</span>
               <i data-lucide="chevron-down" class="w-4 h-4"></i>
             </button>
           </div>
@@ -1199,7 +1205,7 @@ function renderSection(category) {
             <button 
               onclick="toggleSectionExpand('${category}')" 
               class="px-8 py-3 bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 rounded-full text-xs font-semibold uppercase tracking-widest transition-all inline-flex items-center gap-2.5">
-              <span>Show Less</span>
+              <span>${_t('btn.showLess', 'Show Less')}</span>
               <i data-lucide="chevron-up" class="w-4 h-4"></i>
             </button>
           </div>
@@ -1253,14 +1259,18 @@ function renderQuickViewModal() {
 
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
 
+  const _tr = (s) => (window.MokeI18N && typeof window.MokeI18N.translateText === 'function') ? window.MokeI18N.translateText(s) : s;
+
   // Only show what the admin actually entered
   const rawDesc = cleanText(product.description);
-  const desc = LEGACY_DESCRIPTION.test(rawDesc) ? '' : rawDesc;
+  const isAm = window.MokeI18N && window.MokeI18N.lang === 'am';
+  const amBuiltIn = (isAm && window.MokeI18N.descAm) ? window.MokeI18N.descAm[product.id] : '';
+  const desc = LEGACY_DESCRIPTION.test(rawDesc) ? '' : (isAm ? (product.descriptionAm || amBuiltIn || _tr(rawDesc)) : rawDesc);
   const specs = [
-    ['Dimensions', cleanText(product.dimensions, ['Custom Dimensions'])],
-    ['Seat / Clearance', cleanText(product.seatHeight, ['Standard'])],
-    ['Material', cleanText(product.material, ['Solid Timber & Fabric'])],
-    ['Weight', cleanText(product.weight, ['35 kg'])]
+    [_t('qv.dimensions', 'Dimensions'), cleanText(product.dimensions, ['Custom Dimensions'])],
+    [_t('qv.seat', 'Seat / Clearance'), cleanText(product.seatHeight, ['Standard'])],
+    [_t('qv.material', 'Material'), cleanText(product.material, ['Solid Timber & Fabric'])],
+    [_t('qv.weight', 'Weight'), cleanText(product.weight, ['35 kg'])]
   ].filter(s => s[1]);
 
   quickViewContent.innerHTML = `
@@ -1271,7 +1281,7 @@ function renderQuickViewModal() {
           <img src="${product.image}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
           <span class="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md rounded-full text-stone-900 shadow">${escapeHtml(product.tag)}</span>
           <span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-stone-800 shadow flex items-center gap-1.5">
-            <i data-lucide="maximize-2" class="w-3 h-3"></i> View
+            <i data-lucide="maximize-2" class="w-3 h-3"></i> ${_t('iv.view', 'View')}
           </span>
         </button>
 
@@ -1292,7 +1302,7 @@ function renderQuickViewModal() {
         <div>
           <!-- Clean Breadcrumb (No Fake Reviews) -->
           <div class="text-xs text-stone-500 mb-1">
-            <span class="uppercase tracking-widest text-[10px] sm:text-[11px] font-semibold text-stone-400">Moke Collection / ${product.category}</span>
+            <span class="uppercase tracking-widest text-[10px] sm:text-[11px] font-semibold text-stone-400">${_t('qv.collection', 'Moke Collection')} / ${_t('cat.' + product.category, product.category)}</span>
           </div>
 
           <!-- Title -->
@@ -1300,19 +1310,19 @@ function renderQuickViewModal() {
           
           <!-- Price -->
           <div class="flex items-baseline gap-2 sm:gap-3 mb-2.5 sm:mb-4">
-            <span class="text-xl sm:text-2xl font-semibold text-stone-900">${product.price.toLocaleString()} Birr</span>
+            <span class="text-xl sm:text-2xl font-semibold text-stone-900">${product.price.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
             ${product.originalPrice ? `
-              <span class="text-xs sm:text-sm text-stone-400 line-through">${product.originalPrice.toLocaleString()} Birr</span>
-              <span class="text-[10px] sm:text-xs font-bold text-amber-800 uppercase tracking-wide bg-amber-50 px-2 py-0.5 rounded-full">Save ${discount}%</span>
+              <span class="text-xs sm:text-sm text-stone-400 line-through">${product.originalPrice.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
+              <span class="text-[10px] sm:text-xs font-bold text-amber-800 uppercase tracking-wide bg-amber-50 px-2 py-0.5 rounded-full">${_t('word.save', 'Save')} ${discount}%</span>
             ` : ''}
           </div>
 
           <div class="mb-4 sm:mb-5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-stone-700">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
-              <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> Free Delivery &amp; Assembly
+              <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> ${_t('qv.freeDel', 'Free Delivery & Assembly')}
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> 2-Year Frame Guarantee
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> ${_t('qv.warranty', '2-Year Frame Guarantee')}
             </span>
           </div>
 
@@ -1325,7 +1335,7 @@ function renderQuickViewModal() {
           <!-- Color / Finish Selector -->
           <div class="mb-6">
             <div class="flex justify-between items-center text-xs mb-2.5">
-              <span class="font-semibold text-stone-800 uppercase tracking-wider text-[11px]">Finish / Upholstery:</span>
+              <span class="font-semibold text-stone-800 uppercase tracking-wider text-[11px]">${_t('qv.finish', 'Finish / Upholstery:')}</span>
               <span id="qv-selected-color-name" class="text-stone-600 font-medium">${product.colorNames[state.selectedColorIndex]}</span>
             </div>
             <div class="flex items-center gap-3">
@@ -1353,7 +1363,7 @@ function renderQuickViewModal() {
             onclick="addQuickViewToCart()"
             class="flex-1 py-3.5 px-6 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-medium text-xs tracking-wider uppercase shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-            Add to Bag • ${(product.price * state.quickViewQty).toLocaleString()} Birr
+            ${_t('qv.addBag', 'Add to Bag')} • ${(product.price * state.quickViewQty).toLocaleString()} ${_t('word.birr', 'Birr')}
           </button>
         </div>
       </div>
@@ -1401,7 +1411,7 @@ function openImageViewer() {
   overlay.innerHTML = `
     <div class="relative z-10 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 text-white bg-gradient-to-b from-black/70 to-transparent" style="padding-top: max(1rem, env(safe-area-inset-top));">
       <div class="min-w-0">
-        <p class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-0.5 truncate">Moke Collection / <span id="iv-cat"></span></p>
+        <p class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-0.5 truncate">${_t('qv.collection', 'Moke Collection')} / <span id="iv-cat"></span></p>
         <p id="iv-title" class="font-serif text-xl sm:text-2xl truncate"></p>
       </div>
       <button type="button" id="iv-close" class="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="Close photo">
@@ -1417,7 +1427,7 @@ function openImageViewer() {
       <button type="button" id="iv-out" class="w-9 h-9 rounded-full hover:bg-white/15 text-xl leading-none transition" aria-label="Zoom out">&minus;</button>
       <span id="iv-pct" class="w-12 text-center text-xs font-semibold tabular-nums">100%</span>
       <button type="button" id="iv-in" class="w-9 h-9 rounded-full hover:bg-white/15 text-xl leading-none transition" aria-label="Zoom in">+</button>
-      <button type="button" id="iv-fit" class="ml-1 px-3.5 h-9 rounded-full hover:bg-white/15 text-[11px] font-semibold uppercase tracking-wider transition">Fit</button>
+      <button type="button" id="iv-fit" class="ml-1 px-3.5 h-9 rounded-full hover:bg-white/15 text-[11px] font-semibold uppercase tracking-wider transition">${_t('iv.fit', 'Fit')}</button>
     </div>
 
     <div class="relative z-10 bg-stone-900 border-t border-white/10 px-5 sm:px-8 py-4 flex items-center justify-between gap-4" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
@@ -1425,7 +1435,7 @@ function openImageViewer() {
         <p id="iv-price" class="text-lg font-semibold leading-tight"></p>
         <p id="iv-color" class="text-[11px] text-white/50 truncate mt-0.5"></p>
       </div>
-      <button type="button" id="iv-add" class="shrink-0 px-6 sm:px-8 py-3 bg-amber-700 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold uppercase tracking-widest transition">Add to bag</button>
+      <button type="button" id="iv-add" class="shrink-0 px-6 sm:px-8 py-3 bg-amber-700 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold uppercase tracking-widest transition">${_t('qv.addBag', 'Add to Cart')}</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -1435,11 +1445,11 @@ function openImageViewer() {
   const stage = $('#iv-stage');
   const pct = $('#iv-pct');
 
-  $('#iv-cat').textContent = product.category || '';
+  $('#iv-cat').textContent = _t('cat.' + product.category, product.category || '');
   $('#iv-title').textContent = product.name || '';
-  $('#iv-price').textContent = `${(product.price || 0).toLocaleString()} Birr`;
+  $('#iv-price').textContent = `${(product.price || 0).toLocaleString()} ${_t('word.birr', 'Birr')}`;
   const colorName = product.colorNames ? product.colorNames[state.selectedColorIndex] : '';
-  $('#iv-color').textContent = colorName ? `Selected: ${colorName}` : '';
+  $('#iv-color').textContent = colorName ? `${_t('iv.selected', 'Selected:')} ${colorName}` : '';
   img.alt = product.name || 'Product photo';
   img.src = product.image;
 
@@ -1587,7 +1597,7 @@ function quickAddToCart(productId) {
     quantity: 1
   });
 
-  showToast(`Added "${product.name}" to your bag.`);
+  showToast(`"${product.name}" — ${_t('cart.added', 'Added to your cart.')}`);
 }
 
 // Cart System
@@ -1635,15 +1645,15 @@ function updateCartUI() {
   }
 
   const countLabel = document.getElementById('cart-count-label');
-  if (countLabel) countLabel.textContent = totalCount === 1 ? '1 item' : `${totalCount} items`;
+  if (countLabel) countLabel.textContent = totalCount === 1 ? `1 ${_t('cart.item1', 'item')}` : `${totalCount} ${_t('cart.items', 'items')}`;
 
-  if (cartSubtotalEl) cartSubtotalEl.textContent = `${subtotal.toLocaleString()} Birr`;
-  if (cartTotalEl) cartTotalEl.textContent = `${subtotal.toLocaleString()} Birr`;
+  if (cartSubtotalEl) cartSubtotalEl.textContent = `${subtotal.toLocaleString()} ${_t('word.birr', 'Birr')}`;
+  if (cartTotalEl) cartTotalEl.textContent = `${subtotal.toLocaleString()} ${_t('word.birr', 'Birr')}`;
 
   // Free delivery — always free for Moke
   if (freeShippingProgress && freeShippingText) {
     freeShippingProgress.style.width = `100%`;
-    freeShippingText.innerHTML = `<strong>Free delivery on all orders</strong>`;
+    freeShippingText.innerHTML = `<strong>${_t('cart.freeDel', 'Free delivery on all orders')}</strong>`;
   }
 
   // Render items
@@ -1652,12 +1662,12 @@ function updateCartUI() {
       cartItemsContainer.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center text-center px-6 py-10">
           <div class="w-20 h-20 rounded-full bg-white border border-stone-200 flex items-center justify-center mb-5 text-stone-400">
-            <i data-lucide="shopping-bag" class="w-9 h-9"></i>
+            <i data-lucide="shopping-cart" class="w-9 h-9"></i>
           </div>
-          <p class="font-serif text-2xl text-stone-900 mb-1.5">Your bag is empty</p>
-          <p class="text-sm text-stone-500 max-w-xs mb-7">Explore our sofas, chairs and tables and add your favorite pieces.</p>
+          <p class="font-serif text-2xl text-stone-900 mb-1.5">${_t('cart.emptyTitle', 'Your cart is empty')}</p>
+          <p class="text-sm text-stone-500 max-w-xs mb-7">${_t('cart.emptyDesc', 'Explore our sofas, chairs and tables and add your favorite pieces.')}</p>
           <button onclick="closeCart()" class="px-6 py-3 bg-stone-900 text-white rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-amber-800 transition-colors duration-300">
-            Continue Browsing
+            ${_t('cart.continue', 'Continue Browsing')}
           </button>
         </div>
       `;
@@ -1682,8 +1692,8 @@ function updateCartUI() {
                 <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-full hover:bg-white text-stone-700 text-sm font-semibold transition" aria-label="Increase quantity">+</button>
               </div>
               <div class="text-right">
-                <span class="font-semibold text-stone-900 text-sm block">${(item.price * item.quantity).toLocaleString()} Birr</span>
-                ${item.quantity > 1 ? `<span class="text-[11px] text-stone-400">${item.price.toLocaleString()} each</span>` : ''}
+                <span class="font-semibold text-stone-900 text-sm block">${(item.price * item.quantity).toLocaleString()} ${_t('word.birr', 'Birr')}</span>
+                ${item.quantity > 1 ? `<span class="text-[11px] text-stone-400">${item.price.toLocaleString()} ${_t('cart.each', 'each')}</span>` : ''}
               </div>
             </div>
           </div>
