@@ -317,6 +317,51 @@ function closeCheckoutModal() {
   document.body.classList.remove('overflow-hidden');
 }
 
+// Instant Telegram Order Alert
+const TELEGRAM_BOT_TOKEN = '9071933156:AAERyqitbDOUJ8YFWD0cOiJ4_ojYlVW3ULY';
+const TELEGRAM_CHAT_ID = '5414934283';
+
+function notifyTelegramNewOrder(order, orderId) {
+  try {
+    const itemsText = (order.items || [])
+      .map(i => `• ${i.quantity}x ${i.name}${i.color ? ` (${i.color})` : ''} — ${(i.price * i.quantity).toLocaleString()} Birr`)
+      .join('\n');
+
+    const lines = [
+      '🛋️ *NEW MOKE FURNITURE ORDER*',
+      `Order: #${String(orderId || '').slice(0, 8)}`,
+      '',
+      `👤 *Customer:* ${order.customerName}`,
+      `📞 *Phone:* ${order.customerPhone}`,
+      order.customerEmail ? `📧 *Email:* ${order.customerEmail}` : '',
+      `📍 *Address:* ${order.customerAddress}`,
+      order.notes ? `📝 *Notes:* ${order.notes}` : '',
+      '',
+      '📦 *Items:*',
+      itemsText,
+      '',
+      `💰 *Total:* ${(order.subtotal || 0).toLocaleString()} Birr`,
+      `🏦 *Payment:* ${order.paymentMethod}`,
+      '',
+      '👉 Verify receipt in Moke Studio:',
+      'https://zonenate79-coder.github.io/test-moke-furniture/builder.html'
+    ].filter(Boolean);
+
+    fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: lines.join('\n'),
+        parse_mode: 'Markdown',
+        disable_web_page_preview: true
+      })
+    }).catch(err => console.warn('Telegram notify note:', err));
+  } catch (e) {
+    console.warn('Telegram notify skipped:', e);
+  }
+}
+
 // Direct In-Site Order & Cloud Receipt Verification (No Telegram needed)
 async function handleCheckoutSubmit(e) {
   e.preventDefault();
@@ -412,7 +457,10 @@ async function handleCheckoutSubmit(e) {
       orderId = 'ord_' + Date.now();
     }
 
-    // 4. Save order ID to localStorage for this device
+    // 4. Send instant Telegram notification to Admin (non-blocking)
+    notifyTelegramNewOrder(orderPayload, orderId);
+
+    // 5. Save order ID to localStorage for this device
     saveCustomerOrderId(orderId);
 
     // Also sync to local DB if available
