@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MOKE FURNITURE | Sofas, Chairs & Tables</title>
   
-  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & Great Vibes -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -99,24 +99,24 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .moke-slide-right {
-      animation: mokeSlideRight 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mokeSlideRight 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .moke-slide-down {
-      animation: mokeSlideDown 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mokeSlideDown 2.1s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .moke-modal-panel {
-      animation: mokeSlideUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mokeSlideUp 2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .moke-reveal-left {
       opacity: 0;
       transform: translateX(-36px);
-      transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1), transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
     .moke-reveal-down {
       opacity: 0;
       transform: translateY(-26px);
-      transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1), transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
     .moke-reveal-left.is-visible,
@@ -138,59 +138,62 @@
   </aside>
 
   <!-- Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+  <header class="sticky top-0 z-40 bg-stone-50/90 backdrop-blur-lg border-b border-stone-200/80 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       
-      <!-- Left: Direct Section Links -->
-      <nav aria-label="Quick Category" class="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-stone-600">
-        <a href="#sofas" class="hover:text-stone-900 transition">Sofas</a>
-        <a href="#chairs" class="hover:text-stone-900 transition">Chairs</a>
-        <a href="#tables" class="hover:text-stone-900 transition">Tables</a>
-        <a href="#about" class="hover:text-stone-900 transition">Craftsmanship</a>
-      </nav>
+      <!-- Left: Mobile Menu Button + Brand Crest & Logo -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5 md:flex-1">
+        <button id="mobile-menu-btn" class="md:hidden p-2 -ml-2 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition" aria-label="Open navigation menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
 
-      <button id="mobile-menu-btn" class="md:hidden p-2 text-stone-700 hover:text-stone-900" aria-label="Open navigation menu">
-        <i data-lucide="menu" class="w-6 h-6"></i>
-      </button>
-
-      <!-- Center: Brand Logo (Placeholder ready to swap for logo image) -->
-      <div class="text-center">
-        <a href="#" class="group inline-flex flex-col items-center">
-          <!-- 
-            [LOGO PLACEHOLDER NOTE]
-            You can drop your official logo here anytime:
-            <img src="path-to-your-logo.png" alt="Moke Furniture" class="h-9 w-auto" />
-          -->
-          <span class="font-serif text-2xl sm:text-3xl tracking-[0.25em] font-normal uppercase text-stone-900 group-hover:text-amber-900 transition">
-            MOKE
+        <a href="#" class="group inline-flex items-center gap-3">
+          <!-- Monogram Crest -->
+          <span class="w-9 h-9 rounded-full bg-stone-900 text-amber-200 font-serif text-lg flex items-center justify-center shadow-sm ring-1 ring-amber-900/20 group-hover:bg-amber-900 group-hover:text-white transition-colors duration-300">
+            M
           </span>
-          <span class="text-[9px] uppercase tracking-[0.35em] text-stone-400 -mt-1 font-sans">
-            FURNITURE
+          <span class="inline-flex flex-col items-start">
+            <span class="font-serif text-xl sm:text-2xl tracking-[0.22em] font-medium uppercase text-stone-900 group-hover:text-amber-900 transition leading-none">
+              MOKE
+            </span>
+            <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.36em] text-stone-500 mt-1 font-sans leading-none">
+              FURNITURE
+            </span>
           </span>
         </a>
       </div>
 
+      <!-- Center: Luxury Editorial Navigation Links -->
+      <nav aria-label="Main Navigation" class="hidden md:flex items-center justify-center gap-8 lg:gap-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-stone-600">
+        <a href="#" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Home</a>
+        <a href="#find-furniture" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Collection</a>
+        <a href="#about" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">About</a>
+        <a href="#delivery" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Visit Us</a>
+      </nav>
+
       <!-- Right: Action Icons (Auth, Orders, Bag) -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center justify-end gap-2 sm:gap-2.5 md:flex-1">
         <!-- Auth Button / User Profile -->
         <div id="auth-header-container" class="relative">
-          <button id="auth-btn" onclick="openAuthModal('login')" class="text-xs font-semibold uppercase tracking-wider text-stone-800 hover:text-stone-950 px-3 py-2 rounded-full border border-stone-200 hover:bg-stone-100 transition flex items-center gap-1.5">
+          <button id="auth-btn" onclick="openAuthModal('login')" class="h-9 text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-950 px-3 sm:px-3.5 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white transition flex items-center gap-1.5 shadow-sm">
             <i data-lucide="user" class="w-3.5 h-3.5"></i>
             <span>Log In</span>
           </button>
         </div>
 
         <!-- Orders Tracking Button -->
-        <button id="orders-btn" onclick="openOrdersModal()" class="relative p-2 sm:px-3 sm:py-2 text-stone-800 hover:text-stone-950 transition rounded-full hover:bg-stone-100 flex items-center gap-1.5 border border-stone-200" title="My Orders & Verification">
-          <i data-lucide="package" class="w-4 h-4"></i>
-          <span class="hidden sm:inline text-xs font-semibold uppercase tracking-wider">Orders</span>
+        <button id="orders-btn" onclick="openOrdersModal()" class="relative h-9 px-2.5 sm:px-3.5 text-stone-700 hover:text-stone-950 transition rounded-full bg-white/80 hover:bg-white flex items-center gap-1.5 border border-stone-300/80 shadow-sm" title="My Orders & Verification">
+          <i data-lucide="package" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Orders</span>
           <span id="orders-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white animate-pulse"></span>
         </button>
 
+        <span class="hidden sm:block h-5 w-px bg-stone-300/80 mx-0.5"></span>
+
         <!-- Bag Button -->
-        <button id="cart-btn" class="relative h-10 px-3.5 sm:px-4 bg-stone-900 hover:bg-amber-800 text-white transition-colors duration-300 rounded-full flex items-center gap-2" aria-label="Shopping bag">
-          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-          <span class="hidden sm:inline text-xs font-semibold uppercase tracking-wider">Bag</span>
+        <button id="cart-btn" class="relative h-9 px-3.5 sm:px-4 bg-stone-900 hover:bg-amber-800 text-white transition-colors duration-300 rounded-full flex items-center gap-2 shadow-sm" aria-label="Shopping bag">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Bag</span>
           <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-amber-600 text-white text-[10px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center ring-2 ring-white transition opacity-0">
             0
           </span>
@@ -202,10 +205,10 @@
   <!-- Mobile Menu Dropdown -->
   <div id="mobile-menu" class="hidden md:hidden bg-stone-900 text-white px-6 py-6 border-b border-stone-800 transition-all">
     <div class="flex flex-col gap-4 text-sm uppercase tracking-wider font-medium">
-      <a href="#sofas" onclick="toggleMobileMenu()" class="hover:text-amber-300">Sofas</a>
-      <a href="#chairs" onclick="toggleMobileMenu()" class="hover:text-amber-300">Chairs</a>
-      <a href="#tables" onclick="toggleMobileMenu()" class="hover:text-amber-300">Tables</a>
-      <a href="#about" onclick="toggleMobileMenu()" class="hover:text-amber-300">The Moke Craft</a>
+      <a href="#" onclick="toggleMobileMenu()" class="hover:text-amber-300">Home</a>
+      <a href="#find-furniture" onclick="toggleMobileMenu()" class="hover:text-amber-300">Collection</a>
+      <a href="#about" onclick="toggleMobileMenu()" class="hover:text-amber-300">About</a>
+      <a href="#delivery" onclick="toggleMobileMenu()" class="hover:text-amber-300">Visit Us</a>
       <hr class="border-stone-800 my-1" />
       <button onclick="toggleMobileMenu(); openOrdersModal();" class="text-left flex items-center gap-2 hover:text-amber-300">
         <i data-lucide="package" class="w-4 h-4"></i> My Orders & Status
@@ -280,9 +283,47 @@
   </section>
 
   <!-- ========================================================================= -->
+  <!-- FIND YOUR FURNITURE (Instant Search Bar + Results)                        -->
+  <!-- ========================================================================= -->
+  <section id="find-furniture" class="bg-stone-50 pt-8 pb-2 sm:pt-10 sm:pb-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-lg mx-auto text-center">
+        <h2 class="font-serif text-xl sm:text-2xl text-stone-900 font-normal mb-3">Find your furniture</h2>
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="furniture-search-input"
+            placeholder="Search sofas, chairs, tables..."
+            autocomplete="off"
+            class="w-full pl-10 pr-10 py-2.5 sm:py-3 bg-white border border-stone-300 rounded-full text-base sm:text-sm text-stone-900 placeholder-stone-400 shadow-sm focus:outline-none focus:border-amber-800 focus:ring-2 focus:ring-amber-800/20 transition"
+          />
+          <button
+            type="button"
+            id="furniture-search-clear"
+            onclick="clearFurnitureSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition"
+            aria-label="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Instant Search Results -->
+      <div id="furniture-search-results" class="hidden mt-8">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-stone-200">
+          <p id="furniture-search-count" class="text-xs font-semibold uppercase tracking-wider text-stone-600"></p>
+          <button type="button" onclick="clearFurnitureSearch()" class="text-xs font-semibold text-amber-800 hover:underline">Clear search</button>
+        </div>
+        <div id="furniture-search-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-8"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
   <!-- 1. SOFAS SECTION (With Type / Material Filters + "See More" Button)       -->
   <!-- ========================================================================= -->
-  <section id="sofas" class="moke-reveal-left max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-b border-stone-200">
+  <section id="sofas" class="moke-reveal-left max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 sm:pb-28 border-b border-stone-200">
     <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-stone-200 gap-4">
       <div>
         <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Living Room Anchors</span>
@@ -403,27 +444,99 @@
   </section>
 
   <!-- ========================================================================= -->
+  <!-- FOUNDER QUOTE BANNER                                                      -->
+  <!-- ========================================================================= -->
+  <section class="moke-reveal-down relative overflow-hidden pt-20 pb-14 sm:pt-28 sm:pb-20 px-4 text-center bg-stone-100 border-t border-stone-200">
+    <div class="relative max-w-4xl mx-auto">
+      <blockquote class="text-4xl sm:text-6xl lg:text-[64px] font-normal text-stone-900 leading-tight mb-5" style="font-family: 'Great Vibes', cursive;">
+        &ldquo;Good furniture speaks before you sit.&rdquo;
+      </blockquote>
+      <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-amber-900/70 font-sans font-semibold">
+        &mdash; MOKONEN, FOUNDER OF MOKE FURNITURE
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- WHY MOKE FURNITURE (4-Pillar Editorial Grid)                              -->
+  <!-- ========================================================================= -->
+  <section id="why-moke" class="moke-reveal-left bg-stone-100 pt-6 pb-20 sm:pt-8 sm:pb-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-900/80 block mb-3">Why Moke Furniture</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-normal text-stone-900 leading-tight">
+          The Difference Is in the Detail
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 border border-stone-300/80 divide-y md:divide-y-0 md:divide-x divide-stone-300/80 bg-stone-50/60">
+        <div class="p-7 sm:p-8">
+          <span class="font-serif italic text-lg text-amber-800 block mb-4">I.</span>
+          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">100% Solid Timber</h3>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Every sofa, chair, and table is built from seasoned solid wood and inspected before leaving our workshop &mdash; no shortcuts, no hollow frames.
+          </p>
+        </div>
+
+        <div class="p-7 sm:p-8">
+          <span class="font-serif italic text-lg text-amber-800 block mb-4">II.</span>
+          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">Free Delivery</h3>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Order online in minutes and we deliver and assemble your furniture straight to your home in Bishoftu &amp; beyond, at no extra cost.
+          </p>
+        </div>
+
+        <div class="p-7 sm:p-8">
+          <span class="font-serif italic text-lg text-amber-800 block mb-4">III.</span>
+          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">Personal Guidance</h3>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Tell us your room size or style &mdash; we help you choose the right fabric, finish, and piece for your home, not just a catalog photo.
+          </p>
+        </div>
+
+        <div class="p-7 sm:p-8">
+          <span class="font-serif italic text-lg text-amber-800 block mb-4">IV.</span>
+          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">Built to Last</h3>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            A workshop shaped by craft, honesty, and a 10-year structural frame guarantee you can count on every day.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
   <!-- ABOUT / CRAFTSMANSHIP SECTION                                             -->
   <!-- ========================================================================= -->
-  <section id="about" class="moke-reveal-down bg-stone-100/70 border-t border-stone-200 py-20 sm:py-28">
+  <section id="about" class="moke-reveal-down bg-stone-50 border-t border-stone-200 py-16 sm:py-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-2 block">Our Standard</span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-2 block">Our Philosophy</span>
           <h2 class="font-serif text-3xl sm:text-5xl font-normal text-stone-900 leading-tight mb-6">
             Furniture made for real living, built to span generations.
           </h2>
-          <p class="text-stone-600 leading-relaxed mb-6">
-            At Moke Furniture, we reject disposable design. Every curve, mortise joint, and stitch is calculated to harmonize architectural proportion with everyday comfort. We partner exclusively with certified sustainable forestry and ethical tanneries.
+          <p class="text-stone-600 leading-relaxed mb-4">
+            Moke Furniture began with a simple belief: the pieces you live with every day should feel personal, honest, and built to last. What started as a passion for fine woodwork and everyday comfort grew into a workshop shaped by craftsmanship, authenticity, and taste.
           </p>
-          <div class="grid grid-cols-2 gap-6 pt-4 border-t border-stone-200">
+          <p class="text-stone-600 leading-relaxed mb-4">
+            At Moke Furniture, we build signature sofas, chairs, and tables that feel refined, welcoming, and true to your space — whether you want something fresh and modern, or warm and quietly luxurious.
+          </p>
+          <p class="text-stone-600 leading-relaxed mb-6">
+            Every piece is handcrafted with care from solid timber and durable fabrics, so you can furnish your home with confidence and enjoy comfort that feels unmistakably yours.
+          </p>
+          <div class="grid grid-cols-3 gap-4 sm:gap-6 pt-5 border-t border-stone-200">
             <div>
-              <span class="font-serif text-3xl text-stone-900 font-normal">100%</span>
-              <span class="block text-xs uppercase tracking-wider text-stone-500 mt-1">FSC-Certified Solid Timber</span>
+              <span class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">100%</span>
+              <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Solid Timber Craft</span>
             </div>
             <div>
-              <span class="font-serif text-3xl text-stone-900 font-normal">10 Years</span>
-              <span class="block text-xs uppercase tracking-wider text-stone-500 mt-1">Structural Frame Guarantee</span>
+              <span class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">Free</span>
+              <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Delivery &amp; Assembly</span>
+            </div>
+            <div>
+              <span class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">Carefully</span>
+              <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Built to Order</span>
             </div>
           </div>
         </div>
@@ -431,11 +544,11 @@
         <div class="relative rounded-3xl overflow-hidden shadow-2xl aspect-[4/3]">
           <img 
             src="https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?auto=format&fit=crop&w=1200&q=80" 
-            alt="Artisan woodworking studio" 
+            alt="Moke Furniture Workshop" 
             class="w-full h-full object-cover"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-900/60 to-transparent flex items-end p-8">
-            <p class="text-white text-xs uppercase tracking-widest font-medium">The Moke Joinery Studio • Hand-Buffed Finishes</p>
+            <p class="text-white text-xs uppercase tracking-widest font-medium">Moke Workshop • Bishoftu, Ethiopia</p>
           </div>
         </div>
       </div>
@@ -476,26 +589,28 @@
   </section>
 
   <!-- HOW TO ORDER -->
-  <section id="how-to-order" class="moke-reveal-left max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-    <div class="text-center max-w-xl mx-auto mb-10">
-      <span class="text-xs uppercase tracking-widest text-amber-700 font-semibold mb-2 block">Simple &amp; secure</span>
-      <h2 class="font-serif text-3xl sm:text-4xl text-stone-900">How to order</h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div class="bg-white rounded-2xl border border-stone-200 p-6">
-        <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">1</span>
-        <h3 class="font-serif text-xl text-stone-900 mb-1.5">Choose your pieces</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">Browse our sofas, chairs and tables, pick your color, and add them to your bag.</p>
+  <section id="how-to-order" class="moke-reveal-left bg-white border-t border-stone-200 py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <span class="text-xs uppercase tracking-widest text-amber-700 font-semibold mb-2 block">Simple &amp; secure</span>
+        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900">How to order</h2>
       </div>
-      <div class="bg-white rounded-2xl border border-stone-200 p-6">
-        <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">2</span>
-        <h3 class="font-serif text-xl text-stone-900 mb-1.5">Pay by transfer</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">Send the full amount by CBE Bank or Telebirr, then upload a screenshot of your receipt at checkout.</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-stone-200 p-6">
-        <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">3</span>
-        <h3 class="font-serif text-xl text-stone-900 mb-1.5">We confirm and deliver</h3>
-        <p class="text-sm text-stone-500 leading-relaxed">We verify your payment, then call you to agree on the delivery day and time.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6">
+          <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">1</span>
+          <h3 class="font-serif text-xl text-stone-900 mb-1.5">Choose your pieces</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Browse our sofas, chairs and tables, pick your color, and add them to your bag.</p>
+        </div>
+        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6">
+          <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">2</span>
+          <h3 class="font-serif text-xl text-stone-900 mb-1.5">Pay by transfer</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Send the full amount by CBE Bank or Telebirr, then upload a screenshot of your receipt at checkout.</p>
+        </div>
+        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6">
+          <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">3</span>
+          <h3 class="font-serif text-xl text-stone-900 mb-1.5">We confirm and deliver</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">We verify your payment, then call you to agree on the delivery day and time.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -833,7 +948,7 @@
   <!-- ========================================================================= -->
   <div id="cart-backdrop" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-50 hidden transition-opacity"></div>
   
-  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-stone-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" role="dialog" aria-label="Shopping bag">
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-stone-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-[2000ms] ease-[cubic-bezier(0.22,1,0.36,1)]" role="dialog" aria-label="Shopping bag">
     <!-- Header -->
     <div class="px-6 pt-6 pb-4 bg-white border-b border-stone-200 flex items-start justify-between">
       <div>
