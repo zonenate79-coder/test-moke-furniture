@@ -895,13 +895,16 @@
       renderInventory();
     }
 
-    function resetFactory() {
+    async function resetFactory() {
       if (confirm('Reset catalog back to the original 30 pieces? Any custom pieces you added will be refreshed.')) {
         localStorage.removeItem('moke_custom_products');
         catalog = [...productsData];
         saveToStorage();
         resetForm();
-        alert('Catalog reset to default 30 pieces!');
+        if (window.MokeCloud && typeof MokeCloud.seedInitialProducts === 'function') {
+          await MokeCloud.seedInitialProducts();
+        }
+        alert('Catalog & Firebase cloud prices reset to default pieces!');
       }
     }
 
