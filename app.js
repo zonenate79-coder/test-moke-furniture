@@ -488,7 +488,7 @@ function updateAuthUI() {
   if (currentCustomer) {
     // Option 2: Clean & Minimalist — No name displayed on screen, discreet Log Out in corner
     container.innerHTML = `
-      <button onclick="handleCustomerSignOut()" class="text-xs font-semibold uppercase tracking-wider text-stone-600 hover:text-stone-950 px-3 py-2 rounded-full border border-stone-200 hover:bg-stone-100 transition flex items-center gap-1.5" title="Log Out">
+      <button onclick="handleCustomerSignOut()" class="hidden md:flex h-9 text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-950 px-3.5 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white transition items-center gap-1.5 shadow-sm" title="Log Out">
         <i data-lucide="log-out" class="w-3.5 h-3.5 text-stone-400"></i>
         <span>Log Out</span>
       </button>
@@ -1260,11 +1260,11 @@ function renderQuickViewModal() {
           </div>
 
           <div class="mb-4 sm:mb-5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-stone-700">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 border border-stone-200">
-              <i data-lucide="truck" class="w-3.5 h-3.5 text-amber-800"></i> Free Delivery &amp; Assembly
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> Free Delivery &amp; Assembly
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 border border-stone-200">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-800"></i> 10-Year Frame Guarantee
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> 2-Year Frame Guarantee
             </span>
           </div>
 
