@@ -132,6 +132,15 @@ function setupIcons() {
 
 // Event Listeners
 function setupEventListeners() {
+  // Instant Search Bar
+  const searchInput = document.getElementById('furniture-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => handleFurnitureSearch(e.target.value));
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') clearFurnitureSearch();
+    });
+  }
+
   // Cart Drawer open/close
   if (cartBtn) cartBtn.addEventListener('click', openCart);
   if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
@@ -957,6 +966,130 @@ function renderAllSections() {
   renderSection('sofas');
   renderSection('chairs');
   renderSection('tables');
+  const searchInput = document.getElementById('furniture-search-input');
+  if (searchInput && searchInput.value.trim()) {
+    handleFurnitureSearch(searchInput.value);
+  }
+}
+
+function renderProductCard(product) {
+  const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
+
+  return `
+    <div class="group flex flex-col bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-stone-200/80 hover:border-stone-400 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+      <!-- Image Container -->
+      <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}')">
+        <img 
+          src="${product.image}" 
+          alt="${escapeHtml(product.name)}" 
+          loading="lazy"
+          class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        
+        <!-- Badges -->
+        <div class="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 flex flex-col gap-1 z-10">
+          <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-medium tracking-wide uppercase bg-white/95 backdrop-blur-sm text-stone-900 rounded-full shadow-sm">
+            ${escapeHtml(product.tag || '')}
+          </span>
+          ${discount ? `
+            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wide uppercase bg-amber-800 text-white rounded-full shadow-sm w-fit">
+              Save ${discount}%
+            </span>
+          ` : ''}
+        </div>
+
+        <!-- Quick View Hover Button (Desktop Only) -->
+        <div class="hidden sm:flex absolute inset-x-4 bottom-4 z-10 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 gap-2">
+          <button 
+            onclick="event.stopPropagation(); openQuickView('${product.id}')"
+            class="flex-1 py-2.5 px-4 bg-white/95 hover:bg-white text-stone-900 text-xs font-medium uppercase tracking-wider rounded-xl backdrop-blur-sm shadow-md transition flex items-center justify-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Quick View
+          </button>
+          <button 
+            onclick="event.stopPropagation(); quickAddToCart('${product.id}')"
+            class="p-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl shadow-md transition" 
+            title="Add to Bag">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content (Clean & Shrunk) -->
+      <div class="p-2.5 sm:p-4 flex flex-col flex-grow justify-between">
+        <div>
+          <!-- Title -->
+          <h3 
+            onclick="openQuickView('${product.id}')"
+            class="font-serif text-xs sm:text-base text-stone-900 font-normal leading-tight sm:leading-snug hover:text-amber-900 transition cursor-pointer mb-1 line-clamp-1">
+            ${escapeHtml(product.name)}
+          </h3>
+        </div>
+
+        <!-- Bottom Row: Clean Price -->
+        <div class="pt-1.5 sm:pt-2 border-t border-stone-100 flex items-center justify-between">
+          <div class="flex items-baseline gap-1.5 sm:gap-2">
+            <span class="text-xs sm:text-base font-semibold text-stone-900">${product.price.toLocaleString()} Birr</span>
+            ${product.originalPrice ? `
+              <span class="text-[10px] sm:text-xs text-stone-400 line-through">${product.originalPrice.toLocaleString()} Birr</span>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleFurnitureSearch(rawQuery) {
+  const query = String(rawQuery || '').trim().toLowerCase();
+  const resultsWrap = document.getElementById('furniture-search-results');
+  const gridEl = document.getElementById('furniture-search-grid');
+  const countEl = document.getElementById('furniture-search-count');
+  const clearBtn = document.getElementById('furniture-search-clear');
+  if (!resultsWrap || !gridEl) return;
+
+  if (!query) {
+    resultsWrap.classList.add('hidden');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    gridEl.innerHTML = '';
+    return;
+  }
+
+  if (clearBtn) clearBtn.classList.remove('hidden');
+  resultsWrap.classList.remove('hidden');
+
+  const matches = activeProducts.filter(p => {
+    if (p.hidden === true) return false;
+    const haystack = [p.name, p.category, p.material, p.tag, p.filterTag, p.description]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(query);
+  });
+
+  if (countEl) {
+    countEl.textContent = `${matches.length} ${matches.length === 1 ? 'piece' : 'pieces'} found for "${rawQuery.trim()}"`;
+  }
+
+  if (matches.length === 0) {
+    gridEl.innerHTML = `
+      <div class="col-span-full py-10 text-center bg-white rounded-2xl border border-stone-200">
+        <p class="font-serif text-xl text-stone-800 mb-1">No matching furniture found</p>
+        <p class="text-xs text-stone-500">Try searching for Sofa, Chair, Table, Walnut, or Velvet.</p>
+      </div>
+    `;
+  } else {
+    gridEl.innerHTML = matches.map(renderProductCard).join('');
+  }
+  setupIcons();
+}
+
+function clearFurnitureSearch() {
+  const input = document.getElementById('furniture-search-input');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  handleFurnitureSearch('');
 }
 
 // Render Single Section
@@ -995,72 +1128,7 @@ function renderSection(category) {
   // Slice if not expanded
   const displayed = isExpanded ? items : items.slice(0, limit);
 
-  gridEl.innerHTML = displayed.map(product => {
-    const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
-
-    return `
-      <div class="group flex flex-col bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-stone-200/80 hover:border-stone-400 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-        <!-- Image Container -->
-        <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}')">
-          <img 
-            src="${product.image}" 
-            alt="${product.name}" 
-            loading="lazy"
-            class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          
-          <!-- Badges -->
-          <div class="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 flex flex-col gap-1 z-10">
-            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-medium tracking-wide uppercase bg-white/95 backdrop-blur-sm text-stone-900 rounded-full shadow-sm">
-              ${product.tag}
-            </span>
-            ${discount ? `
-              <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wide uppercase bg-amber-800 text-white rounded-full shadow-sm w-fit">
-                Save ${discount}%
-              </span>
-            ` : ''}
-          </div>
-
-          <!-- Quick View Hover Button (Desktop Only) -->
-          <div class="hidden sm:flex absolute inset-x-4 bottom-4 z-10 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 gap-2">
-            <button 
-              onclick="event.stopPropagation(); openQuickView('${product.id}')"
-              class="flex-1 py-2.5 px-4 bg-white/95 hover:bg-white text-stone-900 text-xs font-medium uppercase tracking-wider rounded-xl backdrop-blur-sm shadow-md transition flex items-center justify-center gap-1.5">
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Quick View
-            </button>
-            <button 
-              onclick="event.stopPropagation(); quickAddToCart('${product.id}')"
-              class="p-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl shadow-md transition" 
-              title="Add to Bag">
-              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Content (Clean & Shrunk) -->
-        <div class="p-2.5 sm:p-4 flex flex-col flex-grow justify-between">
-          <div>
-            <!-- Title -->
-            <h3 
-              onclick="openQuickView('${product.id}')"
-              class="font-serif text-xs sm:text-base text-stone-900 font-normal leading-tight sm:leading-snug hover:text-amber-900 transition cursor-pointer mb-1 line-clamp-1">
-              ${product.name}
-            </h3>
-          </div>
-
-          <!-- Bottom Row: Clean Price -->
-          <div class="pt-1.5 sm:pt-2 border-t border-stone-100 flex items-center justify-between">
-            <div class="flex items-baseline gap-1.5 sm:gap-2">
-              <span class="text-xs sm:text-base font-semibold text-stone-900">${product.price.toLocaleString()} Birr</span>
-              ${product.originalPrice ? `
-                <span class="text-[10px] sm:text-xs text-stone-400 line-through">${product.originalPrice.toLocaleString()} Birr</span>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
+  gridEl.innerHTML = displayed.map(renderProductCard).join('');
 
   // Update See More Container
   if (seeMoreEl) {
