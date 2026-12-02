@@ -298,10 +298,10 @@ function openCheckoutModal() {
   const totalCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   
-  if (checkoutItemCount) checkoutItemCount.textContent = `${totalCount} piece${totalCount > 1 ? 's' : ''}`;
-  if (checkoutTotalVal) checkoutTotalVal.textContent = `${subtotal.toLocaleString()} Birr`;
+  if (checkoutItemCount) checkoutItemCount.textContent = totalCount === 1 ? `1 ${_t('cart.item1', 'item')}` : `${totalCount} ${_t('cart.items', 'items')}`;
+  if (checkoutTotalVal) checkoutTotalVal.textContent = `${subtotal.toLocaleString()} ${_t('word.birr', 'Birr')}`;
   if (checkoutDeliveryText) {
-    checkoutDeliveryText.textContent = 'Free delivery on all orders, assembly included';
+    checkoutDeliveryText.textContent = _t('cart.freeDel', 'Free delivery on all orders');
   }
 
   const nameInput = document.getElementById('cust-name');
