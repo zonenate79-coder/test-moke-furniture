@@ -61,22 +61,36 @@
   </style>
 
   <script>
-    // Admin Security Credentials
-    const ADMIN_USER = 'admin';
-    const ADMIN_PASS = '12345678';
+    // Firebase Admin Authentication (password is stored securely in Firebase Auth, never in HTML)
+    const ADMIN_EMAIL = 'admin@mokefurniture.et';
+    let studioBooted = false;
+
+    function isAdminUser(user) {
+      return !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+    }
 
     function checkAdminAuth() {
-      const isAuth = sessionStorage.getItem('moke_admin_auth') === 'true';
+      const user = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
       const overlay = document.getElementById('admin-login-overlay');
       const studio = document.getElementById('studio-wrapper');
 
-      if (isAuth) {
+      if (isAdminUser(user)) {
         if (overlay) overlay.style.display = 'none';
         if (studio) {
           studio.classList.remove('hidden');
           studio.style.display = 'block';
         }
+        if (!studioBooted) {
+          studioBooted = true;
+          setTimeout(() => {
+            if (typeof window.initStudio === 'function') window.initStudio();
+            if (typeof window.initOrdersCloudSync === 'function') window.initOrdersCloudSync();
+            if (typeof window.updateDatabaseStats === 'function') window.updateDatabaseStats();
+            if (window.lucide) lucide.createIcons();
+          }, 50);
+        }
       } else {
+        studioBooted = false;
         if (overlay) overlay.style.display = 'flex';
         if (studio) {
           studio.classList.add('hidden');
@@ -85,7 +99,7 @@
       }
     }
 
-    function handleAdminLogin(e) {
+    async function handleAdminLogin(e) {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -93,38 +107,76 @@
       const uEl = document.getElementById('admin-username');
       const pEl = document.getElementById('admin-password');
       const err = document.getElementById('admin-login-error');
+      const btn = document.getElementById('admin-unlock-btn');
 
-      const u = (uEl ? uEl.value : '').trim();
-      const p = (pEl ? pEl.value : '').trim();
+      const rawUser = (uEl ? uEl.value : '').trim();
+      const p = (pEl ? pEl.value : '');
+      const email = (rawUser === '' || rawUser.toLowerCase() === 'admin') ? ADMIN_EMAIL : rawUser;
 
-      // Check password: 12345678
-      if (p === ADMIN_PASS && (u === ADMIN_USER || u === '' || u.toLowerCase() === 'admin')) {
-        sessionStorage.setItem('moke_admin_auth', 'true');
-        if (err) err.style.display = 'none';
-        checkAdminAuth();
-        // Initialize studio after login (DOMContentLoaded already fired, so call directly)
-        setTimeout(() => {
-          if (typeof window.initStudio === 'function') window.initStudio();
-          if (typeof window.initOrdersCloudSync === 'function') window.initOrdersCloudSync();
-          if (typeof window.updateDatabaseStats === 'function') window.updateDatabaseStats();
-          if (window.lucide) lucide.createIcons();
-        }, 50);
-      } else {
+      const showErr = (msg) => {
         if (err) {
           err.style.display = 'flex';
-          err.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>Incorrect password. Please try again.</span>';
+          err.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i> <span>${msg}</span>`;
           if (window.lucide) lucide.createIcons();
         }
+      };
+
+      if (!p) {
+        showErr('Please enter your password.');
+        if (pEl) pEl.focus();
+        return false;
+      }
+      if (email.toLowerCase() !== ADMIN_EMAIL) {
+        showErr('Access denied. Please use the admin username.');
+        return false;
+      }
+      if (typeof firebase === 'undefined' || !firebase.auth) {
+        showErr('Firebase is still loading. Please try again in a second.');
+        return false;
+      }
+
+      if (err) err.style.display = 'none';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Unlocking...';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, p);
+        if (!isAdminUser(cred.user)) {
+          await firebase.auth().signOut();
+          showErr('Access denied: not an admin account.');
+        } else {
+          checkAdminAuth();
+        }
+      } catch (authErr) {
+        let msg = 'Incorrect username or password. Please try again.';
+        if (authErr && authErr.code === 'auth/too-many-requests') {
+          msg = 'Too many failed attempts. Please wait a moment and try again.';
+        } else if (authErr && authErr.code === 'auth/network-request-failed') {
+          msg = 'Network error. Check your internet connection and try again.';
+        }
+        showErr(msg);
         if (pEl) {
           pEl.value = '';
           pEl.focus();
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="unlock" class="w-4 h-4"></i> Unlock Studio';
+          if (window.lucide) lucide.createIcons();
         }
       }
       return false;
     }
 
-    function lockStudio() {
+    async function lockStudio() {
       sessionStorage.removeItem('moke_admin_auth');
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        try { await firebase.auth().signOut(); } catch (e) {}
+      }
       checkAdminAuth();
       const pInput = document.getElementById('admin-password');
       if (pInput) pInput.value = '';
@@ -136,7 +188,7 @@
 <body class="bg-stone-100 text-stone-900 font-sans min-h-screen">
 
   <!-- ========================================================================= -->
-  <!-- ADMIN SECURITY GATE (Username: admin | Password: 12345678)                -->
+  <!-- ADMIN SECURITY GATE (Firebase Auth)                                       -->
   <!-- ========================================================================= -->
   <div id="admin-login-overlay" class="fixed inset-0 z-50 bg-stone-900 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl border border-stone-200 text-center relative animate-in fade-in zoom-in duration-300">
@@ -185,6 +237,7 @@
 
         <button 
           type="button" 
+          id="admin-unlock-btn"
           onclick="handleAdminLogin(event)"
           class="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-widest shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 mt-2">
           <i data-lucide="unlock" class="w-4 h-4"></i> Unlock Studio
@@ -1608,11 +1661,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      checkAdminAuth();
-      if (sessionStorage.getItem('moke_admin_auth') === 'true') {
-        initStudio();
-        updateDatabaseStats();
-        initOrdersCloudSync();
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        firebase.auth().onAuthStateChanged((user) => {
+          checkAdminAuth();
+        });
+      } else {
+        checkAdminAuth();
       }
       if (window.lucide) lucide.createIcons();
     });
