@@ -99,24 +99,24 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .moke-slide-right {
-      animation: mokeSlideRight 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mokeSlideRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .moke-slide-down {
-      animation: mokeSlideDown 2.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mokeSlideDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .moke-modal-panel {
-      animation: mokeSlideUp 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: mokeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .moke-reveal-left {
       opacity: 0;
       transform: translateX(-36px);
-      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1), transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
     .moke-reveal-down {
       opacity: 0;
       transform: translateY(-26px);
-      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1), transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
     .moke-reveal-left.is-visible,
@@ -124,9 +124,123 @@
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
+    @keyframes mokeIntroLine {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .moke-intro-bar {
+      animation: mokeIntroLine 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes mokeVanDrive {
+      0% { transform: translateX(-90px); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateX(360px); opacity: 0; }
+    }
+    .moke-van-drive {
+      animation: mokeVanDrive 5.5s linear infinite;
+    }
+    /* Optional Dark Mode (Warm Espresso Luxury Theme) */
+    html.moke-dark body,
+    html.moke-dark .bg-stone-50 {
+      background-color: #160F0A !important;
+      color: #F5E6D3 !important;
+    }
+    html.moke-dark .bg-stone-100,
+    html.moke-dark .bg-stone-100\/70,
+    html.moke-dark .bg-stone-100\/80,
+    html.moke-dark .bg-stone-50\/60 {
+      background-color: #1F1510 !important;
+    }
+    html.moke-dark header {
+      background-color: rgba(22, 15, 10, 0.92) !important;
+      border-color: rgba(212, 130, 90, 0.2) !important;
+    }
+    html.moke-dark .bg-white,
+    html.moke-dark .bg-white\/95,
+    html.moke-dark .bg-white\/90,
+    html.moke-dark .bg-white\/80,
+    html.moke-dark footer {
+      background-color: #241912 !important;
+    }
+    html.moke-dark .text-stone-900,
+    html.moke-dark .text-stone-800 {
+      color: #F5E6D3 !important;
+    }
+    html.moke-dark .text-stone-700,
+    html.moke-dark .text-stone-600 {
+      color: #D2C2B0 !important;
+    }
+    html.moke-dark .text-stone-500,
+    html.moke-dark .text-stone-400 {
+      color: #A89785 !important;
+    }
+    html.moke-dark .text-amber-900,
+    html.moke-dark .text-amber-800 {
+      color: #E2A583 !important;
+    }
+    html.moke-dark .border-stone-200,
+    html.moke-dark .border-stone-200\/80,
+    html.moke-dark .border-stone-300,
+    html.moke-dark .border-stone-300\/80,
+    html.moke-dark .border-stone-100 {
+      border-color: rgba(212, 130, 90, 0.22) !important;
+    }
+    html.moke-dark input,
+    html.moke-dark textarea,
+    html.moke-dark select {
+      background-color: #1A110B !important;
+      color: #F5E6D3 !important;
+      border-color: rgba(212, 130, 90, 0.3) !important;
+    }
+    html.moke-dark .bg-stone-900 {
+      background-color: #2E221A !important;
+      border-color: rgba(212, 130, 90, 0.25) !important;
+    }
+    html.moke-dark .bg-amber-50 {
+      background-color: rgba(192, 106, 67, 0.16) !important;
+    }
   </style>
+  <script>
+    try { if (localStorage.getItem('moke_dark_mode') === '1') document.documentElement.classList.add('moke-dark'); } catch (e) {}
+  </script>
 </head>
 <body class="bg-stone-50 text-stone-900 font-sans antialiased selection:bg-amber-100 selection:text-amber-900">
+
+  <!-- Luxury Opening Splash Curtain (plays once per session) -->
+  <div id="moke-intro-curtain" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style="background: radial-gradient(circle at 30% 45%, rgba(142, 90, 60, 0.25) 0%, transparent 55%), #160F0A;">
+    <div class="w-14 h-14 rounded-full bg-stone-900/90 border border-amber-300/40 text-amber-200 font-serif text-2xl flex items-center justify-center shadow-2xl mb-4">
+      M
+    </div>
+    <span class="font-serif text-3xl sm:text-4xl tracking-[0.3em] uppercase text-[#F5E6D3] font-normal">
+      MOKE
+    </span>
+    <span class="text-[10px] uppercase tracking-[0.42em] text-amber-200/70 mt-1.5 mb-6 font-sans">
+      FURNITURE
+    </span>
+    <div class="w-40 h-[1.5px] bg-white/10 rounded-full overflow-hidden">
+      <div class="h-full bg-gradient-to-r from-amber-500 to-amber-200 moke-intro-bar"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('moke-intro-curtain');
+      if (!el) return;
+      try {
+        if (sessionStorage.getItem('moke_intro_seen') === '1') {
+          el.style.display = 'none';
+          return;
+        }
+        sessionStorage.setItem('moke_intro_seen', '1');
+      } catch (e) {}
+      setTimeout(function () {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-100%)';
+        el.style.pointerEvents = 'none';
+        setTimeout(function () { el.style.display = 'none'; }, 750);
+      }, 1500);
+    })();
+  </script>
 
   <!-- Top Announcement Bar -->
   <aside aria-label="Announcement" class="bg-stone-900 text-stone-200 text-[11px] font-medium tracking-widest uppercase py-2 px-4 text-center border-b border-stone-800">
@@ -171,8 +285,13 @@
         <a href="#delivery" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Visit Us</a>
       </nav>
 
-      <!-- Right: Action Icons (Auth, Orders, Bag) -->
+      <!-- Right: Action Icons (Theme, Auth, Orders, Bag) -->
       <div class="flex items-center justify-end gap-2 sm:gap-2.5 md:flex-1">
+        <!-- Desktop Dark Mode Toggle -->
+        <button id="theme-toggle-btn" type="button" onclick="toggleDarkMode()" class="hidden md:flex w-9 h-9 items-center justify-center rounded-full border border-stone-300/80 bg-white/80 hover:bg-white text-stone-700 hover:text-stone-950 transition shadow-sm" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <i id="theme-toggle-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
         <!-- Auth Button / User Profile -->
         <div id="auth-header-container" class="relative">
           <button id="auth-btn" onclick="openAuthModal('login')" class="h-9 text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-950 px-3 sm:px-3.5 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white transition flex items-center gap-1.5 shadow-sm">
@@ -215,6 +334,9 @@
       </button>
       <button id="mobile-auth-btn" onclick="toggleMobileMenu(); openAuthModal('login');" class="text-left flex items-center gap-2 text-amber-400 hover:text-amber-300 font-semibold">
         <i data-lucide="user" class="w-4 h-4"></i> Log In / Sign Up
+      </button>
+      <button id="mobile-theme-btn" type="button" onclick="toggleDarkMode(); toggleMobileMenu();" class="text-left flex items-center gap-2 text-stone-300 hover:text-amber-300 pt-1">
+        <i id="mobile-theme-icon" data-lucide="moon" class="w-4 h-4"></i> <span id="mobile-theme-label">Dark Mode</span>
       </button>
     </div>
   </div>
@@ -460,45 +582,45 @@
   <!-- ========================================================================= -->
   <!-- WHY MOKE FURNITURE (4-Pillar Editorial Grid)                              -->
   <!-- ========================================================================= -->
-  <section id="why-moke" class="moke-reveal-left bg-stone-100 pt-6 pb-20 sm:pt-8 sm:pb-24 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-6xl mx-auto">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-900/80 block mb-3">Why Moke Furniture</span>
-        <h2 class="font-serif text-3xl sm:text-5xl font-normal text-stone-900 leading-tight">
+  <section id="why-moke" class="moke-reveal-left bg-stone-100 pt-8 pb-24 sm:pt-10 sm:pb-28 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs sm:text-sm font-semibold uppercase tracking-[0.28em] text-amber-900/80 block mb-3">Why Moke Furniture</span>
+        <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-stone-900 leading-tight">
           The Difference Is in the Detail
         </h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-4 border border-stone-300/80 divide-y md:divide-y-0 md:divide-x divide-stone-300/80 bg-stone-50/60">
-        <div class="p-7 sm:p-8">
-          <span class="font-serif italic text-lg text-amber-800 block mb-4">I.</span>
-          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">100% Solid Timber</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
+        <div class="p-8 sm:p-10">
+          <span class="font-serif italic text-xl text-amber-800 block mb-4">I.</span>
+          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">100% Solid Timber</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
             Every sofa, chair, and table is built from seasoned solid wood and inspected before leaving our workshop &mdash; no shortcuts, no hollow frames.
           </p>
         </div>
 
-        <div class="p-7 sm:p-8">
-          <span class="font-serif italic text-lg text-amber-800 block mb-4">II.</span>
-          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">Free Delivery</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
+        <div class="p-8 sm:p-10">
+          <span class="font-serif italic text-xl text-amber-800 block mb-4">II.</span>
+          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">Free Delivery</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
             Order online in minutes and we deliver and assemble your furniture straight to your home in Bishoftu &amp; beyond, at no extra cost.
           </p>
         </div>
 
-        <div class="p-7 sm:p-8">
-          <span class="font-serif italic text-lg text-amber-800 block mb-4">III.</span>
-          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">Personal Guidance</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
+        <div class="p-8 sm:p-10">
+          <span class="font-serif italic text-xl text-amber-800 block mb-4">III.</span>
+          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">Personal Guidance</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
             Tell us your room size or style &mdash; we help you choose the right fabric, finish, and piece for your home, not just a catalog photo.
           </p>
         </div>
 
-        <div class="p-7 sm:p-8">
-          <span class="font-serif italic text-lg text-amber-800 block mb-4">IV.</span>
-          <h3 class="font-serif text-xl text-stone-900 font-medium mb-3">Built to Last</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
-            A workshop shaped by craft, honesty, and a 10-year structural frame guarantee you can count on every day.
+        <div class="p-8 sm:p-10">
+          <span class="font-serif italic text-xl text-amber-800 block mb-4">IV.</span>
+          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">Built to Last</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            A workshop shaped by craft, honesty, and a 2-year structural frame guarantee you can count on every day.
           </p>
         </div>
       </div>
@@ -619,9 +741,26 @@
   <section id="delivery" class="moke-reveal-down bg-stone-100/70 border-y border-stone-200 py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
 
-      <div class="bg-white rounded-3xl border border-stone-200 p-8 sm:p-10">
-        <div class="w-11 h-11 rounded-full bg-amber-50 text-amber-800 flex items-center justify-center mb-5">
-          <i data-lucide="truck" class="w-5 h-5"></i>
+      <div class="bg-white rounded-3xl border border-stone-200 p-8 sm:p-10 overflow-hidden">
+        <!-- Animated MOKE Delivery Van Track -->
+        <div class="relative h-14 mb-4 border-b border-stone-200/80 overflow-hidden flex items-end pb-1">
+          <div class="moke-van-drive flex items-center">
+            <svg width="86" height="42" viewBox="0 0 86 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Moke Furniture Delivery Van">
+              <!-- Cargo Box -->
+              <rect x="2" y="7" width="52" height="24" rx="4" fill="#1F1510" />
+              <!-- MOKE Brand Text on Van -->
+              <text x="28" y="21" text-anchor="middle" fill="#F5E6D3" font-family="Georgia, serif" font-size="9.5" letter-spacing="2.5" font-weight="600">MOKE</text>
+              <!-- Cab -->
+              <path d="M54 14H69C72.5 14 75.5 16.2 77.2 19.5L81.5 25C82.4 26.2 83 27.6 83 29.2V31H54V14Z" fill="#8E5A3C" />
+              <!-- Cab Window -->
+              <path d="M58 17H68.5C70.6 17 72.5 18.2 73.7 20L76.5 24H58V17Z" fill="#FAF6F0" />
+              <!-- Wheels -->
+              <circle cx="18" cy="33" r="5.5" fill="#1F1510" stroke="#FAF6F0" stroke-width="1.5" />
+              <circle cx="18" cy="33" r="2" fill="#D4825A" />
+              <circle cx="69" cy="33" r="5.5" fill="#1F1510" stroke="#FAF6F0" stroke-width="1.5" />
+              <circle cx="69" cy="33" r="2" fill="#D4825A" />
+            </svg>
+          </div>
         </div>
         <h3 class="font-serif text-3xl text-stone-900 mb-5">Delivery</h3>
         <div class="space-y-4 text-sm">
@@ -890,7 +1029,7 @@
           <ul class="space-y-2.5">
             <li><a href="javascript:void(0)" onclick="showToast('Free delivery and white-glove assembly on all orders')" class="hover:text-stone-900 transition">White-Glove Assembly</a></li>
             <li><a href="javascript:void(0)" onclick="showToast('Sample kit contains 8 tactile wood & fabric swatches')" class="hover:text-stone-900 transition">Material Swatches</a></li>
-            <li><a href="javascript:void(0)" onclick="showToast('10-Year Warranty covers solid timber frame and structural joints')" class="hover:text-stone-900 transition">10-Year Warranty</a></li>
+            <li><a href="javascript:void(0)" onclick="showToast('2-Year Warranty covers solid timber frame and structural joints')" class="hover:text-stone-900 transition">2-Year Warranty</a></li>
             <li><a href="javascript:void(0)" onclick="showToast('30-Day in-home trial included with all orders')" class="hover:text-stone-900 transition">30-Day In-Home Trial</a></li>
           </ul>
         </div>
@@ -948,7 +1087,7 @@
   <!-- ========================================================================= -->
   <div id="cart-backdrop" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-50 hidden transition-opacity"></div>
   
-  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-stone-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-[2000ms] ease-[cubic-bezier(0.22,1,0.36,1)]" role="dialog" aria-label="Shopping bag">
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-stone-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" role="dialog" aria-label="Shopping bag">
     <!-- Header -->
     <div class="px-6 pt-6 pb-4 bg-white border-b border-stone-200 flex items-start justify-between">
       <div>
@@ -1356,6 +1495,25 @@
     if (mobileMenuBtn) {
       mobileMenuBtn.addEventListener('click', toggleMobileMenu);
     }
+
+    function updateDarkModeUI() {
+      var isDark = document.documentElement.classList.contains('moke-dark');
+      var deskIcon = document.getElementById('theme-toggle-icon');
+      var mobIcon = document.getElementById('mobile-theme-icon');
+      var mobLabel = document.getElementById('mobile-theme-label');
+      if (deskIcon) deskIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (mobIcon) mobIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (mobLabel) mobLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleDarkMode() {
+      var isDark = document.documentElement.classList.toggle('moke-dark');
+      try { localStorage.setItem('moke_dark_mode', isDark ? '1' : '0'); } catch (e) {}
+      updateDarkModeUI();
+    }
+
+    document.addEventListener('DOMContentLoaded', updateDarkModeUI);
   </script>
 </body>
 </html>
