@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize Customer Auth & Order Tracker
   initCustomerAuth();
   initCustomerOrdersTracker();
+  initScrollReveal();
 
   // Real-time Cloud Firebase synchronization (Cross-device PC & Phone)
   if (window.MokeCloud && typeof MokeCloud.onProductsSync === 'function') {
@@ -104,6 +105,24 @@ window.addEventListener('focus', () => {
   activeProducts = getCatalogProducts();
   renderAllSections();
 });
+
+function initScrollReveal() {
+  const targets = document.querySelectorAll('.moke-reveal-left, .moke-reveal-down');
+  if (!targets.length) return;
+  if (typeof IntersectionObserver === 'undefined') {
+    targets.forEach(el => el.classList.add('is-visible'));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+  targets.forEach(el => observer.observe(el));
+}
 
 function setupIcons() {
   if (window.lucide) {
@@ -1172,10 +1191,12 @@ function renderQuickViewModal() {
             ` : ''}
           </div>
 
-          <div class="mb-4 sm:mb-5">
-            <span class="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold tracking-wide">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#059669"/><path d="M7 12.6l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Verified by Moke
+          <div class="mb-4 sm:mb-5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-stone-700">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 border border-stone-200">
+              <i data-lucide="truck" class="w-3.5 h-3.5 text-amber-800"></i> Free Delivery &amp; Assembly
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 border border-stone-200">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-800"></i> 10-Year Frame Guarantee
             </span>
           </div>
 
@@ -1209,7 +1230,7 @@ function renderQuickViewModal() {
         <div class="pt-4 border-t border-stone-200 flex items-center gap-3">
           <div class="flex items-center border border-stone-300 rounded-xl bg-white overflow-hidden">
             <button onclick="updateQty(-1)" class="px-3.5 py-3 hover:bg-stone-100 text-stone-600 text-sm font-semibold transition">-</button>
-            <span id="qv-qty" class="w-10 text-center font-medium text-sm text-stone-900">1</span>
+            <span id="qv-qty" class="w-10 text-center font-medium text-sm text-stone-900">${state.quickViewQty}</span>
             <button onclick="updateQty(1)" class="px-3.5 py-3 hover:bg-stone-100 text-stone-600 text-sm font-semibold transition">+</button>
           </div>
           <button 
