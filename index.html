@@ -245,9 +245,9 @@
   <!-- Top Announcement Bar -->
   <aside aria-label="Announcement" class="bg-stone-900 text-stone-200 text-[11px] font-medium tracking-widest uppercase py-2 px-4 text-center border-b border-stone-800">
     <div class="max-w-7xl mx-auto flex items-center justify-center gap-3">
-      <span>🚚 Free Delivery on All Orders — Bishoftu &amp; Beyond</span>
+      <span data-i18n="announce.delivery">🚚 Free Delivery on All Orders — Bishoftu &amp; Beyond</span>
       <span class="hidden md:inline text-stone-600">•</span>
-      <span class="hidden md:inline text-stone-400">Handcrafted Sustainable Timber</span>
+      <span data-i18n="announce.craft" class="hidden md:inline text-stone-400">Handcrafted Sustainable Timber</span>
     </div>
   </aside>
 
@@ -279,14 +279,19 @@
 
       <!-- Center: Luxury Editorial Navigation Links -->
       <nav aria-label="Main Navigation" class="hidden md:flex items-center justify-center gap-8 lg:gap-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-stone-600">
-        <a href="#" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Home</a>
-        <a href="#find-furniture" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Collection</a>
-        <a href="#about" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">About</a>
-        <a href="#delivery" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Visit Us</a>
+        <a href="#" data-i18n="nav.home" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Home</a>
+        <a href="#find-furniture" data-i18n="nav.collection" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Collection</a>
+        <a href="#about" data-i18n="nav.about" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">About</a>
+        <a href="#delivery" data-i18n="nav.visit" class="relative py-1 hover:text-stone-900 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Visit Us</a>
       </nav>
 
-      <!-- Right: Action Icons (Theme, Auth, Orders, Bag) -->
+      <!-- Right: Action Icons (Lang, Theme, Auth, Orders, Bag) -->
       <div class="flex items-center justify-end gap-2 sm:gap-2.5 md:flex-1">
+        <!-- Desktop Language Toggle (EN / አማ) -->
+        <button id="lang-toggle-btn" type="button" onclick="MokeI18N.toggle()" class="hidden md:flex h-9 px-3 items-center justify-center rounded-full border border-stone-300/80 bg-white/80 hover:bg-white text-[11px] font-bold text-stone-800 hover:text-amber-900 transition shadow-sm" title="Switch to Amharic">
+          አማ
+        </button>
+
         <!-- Desktop Dark Mode Toggle -->
         <button id="theme-toggle-btn" type="button" onclick="toggleDarkMode()" class="hidden md:flex w-9 h-9 items-center justify-center rounded-full border border-stone-300/80 bg-white/80 hover:bg-white text-stone-700 hover:text-stone-950 transition shadow-sm" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
           <i id="theme-toggle-icon" data-lucide="moon" class="w-4 h-4"></i>
@@ -296,23 +301,23 @@
         <div id="auth-header-container" class="relative">
           <button id="auth-btn" onclick="openAuthModal('login')" class="h-9 text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-950 px-3 sm:px-3.5 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white transition flex items-center gap-1.5 shadow-sm">
             <i data-lucide="user" class="w-3.5 h-3.5"></i>
-            <span>Log In</span>
+            <span data-i18n="nav.login">Log In</span>
           </button>
         </div>
 
         <!-- Orders Tracking Button -->
         <button id="orders-btn" onclick="openOrdersModal()" class="relative h-9 px-2.5 sm:px-3.5 text-stone-700 hover:text-stone-950 transition rounded-full bg-white/80 hover:bg-white flex items-center gap-1.5 border border-stone-300/80 shadow-sm" title="My Orders & Verification">
           <i data-lucide="package" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Orders</span>
+          <span data-i18n="nav.orders" class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Orders</span>
           <span id="orders-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white animate-pulse"></span>
         </button>
 
         <span class="hidden sm:block h-5 w-px bg-stone-300/80 mx-0.5"></span>
 
-        <!-- Bag Button -->
-        <button id="cart-btn" class="relative h-9 px-3.5 sm:px-4 bg-stone-900 hover:bg-amber-800 text-white transition-colors duration-300 rounded-full flex items-center gap-2 shadow-sm" aria-label="Shopping bag">
-          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Bag</span>
+        <!-- Cart Button -->
+        <button id="cart-btn" class="relative h-9 px-3.5 sm:px-4 bg-stone-900 hover:bg-amber-800 text-white transition-colors duration-300 rounded-full flex items-center gap-2 shadow-sm" aria-label="Shopping cart">
+          <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+          <span data-i18n="nav.bag" class="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Cart</span>
           <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-amber-600 text-white text-[10px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center ring-2 ring-white transition opacity-0">
             0
           </span>
@@ -324,16 +329,19 @@
   <!-- Mobile Menu Dropdown -->
   <div id="mobile-menu" class="hidden md:hidden bg-stone-900 text-white px-6 py-6 border-b border-stone-800 transition-all">
     <div class="flex flex-col gap-4 text-sm uppercase tracking-wider font-medium">
-      <a href="#" onclick="toggleMobileMenu()" class="hover:text-amber-300">Home</a>
-      <a href="#find-furniture" onclick="toggleMobileMenu()" class="hover:text-amber-300">Collection</a>
-      <a href="#about" onclick="toggleMobileMenu()" class="hover:text-amber-300">About</a>
-      <a href="#delivery" onclick="toggleMobileMenu()" class="hover:text-amber-300">Visit Us</a>
+      <a href="#" data-i18n="nav.home" onclick="toggleMobileMenu()" class="hover:text-amber-300">Home</a>
+      <a href="#find-furniture" data-i18n="nav.collection" onclick="toggleMobileMenu()" class="hover:text-amber-300">Collection</a>
+      <a href="#about" data-i18n="nav.about" onclick="toggleMobileMenu()" class="hover:text-amber-300">About</a>
+      <a href="#delivery" data-i18n="nav.visit" onclick="toggleMobileMenu()" class="hover:text-amber-300">Visit Us</a>
       <hr class="border-stone-800 my-1" />
       <button onclick="toggleMobileMenu(); openOrdersModal();" class="text-left flex items-center gap-2 hover:text-amber-300">
-        <i data-lucide="package" class="w-4 h-4"></i> My Orders & Status
+        <i data-lucide="package" class="w-4 h-4"></i> <span data-i18n="nav.myOrders">My Orders &amp; Status</span>
       </button>
       <button id="mobile-auth-btn" onclick="toggleMobileMenu(); openAuthModal('login');" class="text-left flex items-center gap-2 text-amber-400 hover:text-amber-300 font-semibold">
-        <i data-lucide="user" class="w-4 h-4"></i> Log In / Sign Up
+        <i data-lucide="user" class="w-4 h-4"></i> <span data-i18n="nav.loginSignup">Log In / Sign Up</span>
+      </button>
+      <button id="mobile-lang-btn" type="button" onclick="MokeI18N.toggle(); toggleMobileMenu();" class="text-left flex items-center gap-2 text-stone-300 hover:text-amber-300 pt-1">
+        <i data-lucide="languages" class="w-4 h-4"></i> <span id="mobile-lang-label">አማርኛ</span>
       </button>
       <button id="mobile-theme-btn" type="button" onclick="toggleDarkMode(); toggleMobileMenu();" class="text-left flex items-center gap-2 text-stone-300 hover:text-amber-300 pt-1">
         <i id="mobile-theme-icon" data-lucide="moon" class="w-4 h-4"></i> <span id="mobile-theme-label">Dark Mode</span>
@@ -360,22 +368,22 @@
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-40 flex flex-col items-center text-center moke-slide-down">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-stone-200 text-xs uppercase tracking-widest mb-6">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        The 2026 Collection • Handcrafted Silhouettes
+        <span data-i18n="hero.badge">The 2026 Collection • Handcrafted Silhouettes</span>
       </div>
 
       <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-normal max-w-4xl tracking-tight leading-[1.1] mb-6 text-white drop-shadow-sm">
-        Sculptural Form.<br>Honest Craftsmanship.
+        <span data-i18n="hero.title1">Sculptural Form.</span><br><span data-i18n="hero.title2">Honest Craftsmanship.</span>
       </h1>
 
-      <p class="text-stone-200 text-base sm:text-lg max-w-2xl font-light leading-relaxed mb-10 drop-shadow">
+      <p data-i18n="hero.desc" class="text-stone-200 text-base sm:text-lg max-w-2xl font-light leading-relaxed mb-10 drop-shadow">
         Pure architectural geometry meets master artisan joinery. Handcrafted sofas, chairs, and tables built to outlast trends and anchor your home.
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="#sofas" class="px-8 py-4 bg-white text-stone-900 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-stone-200 transition shadow-xl">
+        <a href="#sofas" data-i18n="hero.explore" class="px-8 py-4 bg-white text-stone-900 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-stone-200 transition shadow-xl">
           Explore Collection
         </a>
-        <a href="#about" class="px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-semibold uppercase tracking-widest backdrop-blur-md border border-white/25 transition">
+        <a href="#about" data-i18n="hero.philosophy" class="px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-semibold uppercase tracking-widest backdrop-blur-md border border-white/25 transition">
           Our Philosophy
         </a>
       </div>
@@ -386,19 +394,19 @@
           <div class="h-10 flex items-center justify-center mb-1.5 transition-transform duration-300 group-hover:scale-110">
             <img src="images/icon-sofa.png" alt="Sofas" class="h-8 max-w-[56px] object-contain drop-shadow" />
           </div>
-          <span class="text-xs sm:text-sm font-serif text-white group-hover:text-amber-300 transition">Sofas</span>
+          <span data-i18n="cat.sofas" class="text-xs sm:text-sm font-serif text-white group-hover:text-amber-300 transition">Sofas</span>
         </a>
         <a href="#chairs" class="group p-4 rounded-2xl bg-white/10 hover:bg-white/20 transition backdrop-blur-md border border-white/15 flex flex-col items-center justify-center">
           <div class="h-10 flex items-center justify-center mb-1.5 transition-transform duration-300 group-hover:scale-110">
             <img src="images/icon-chair.png" alt="Chairs" class="h-8 max-w-[36px] object-contain drop-shadow" />
           </div>
-          <span class="text-xs sm:text-sm font-serif text-white group-hover:text-amber-300 transition">Chairs</span>
+          <span data-i18n="cat.chairs" class="text-xs sm:text-sm font-serif text-white group-hover:text-amber-300 transition">Chairs</span>
         </a>
         <a href="#tables" class="group p-4 rounded-2xl bg-white/10 hover:bg-white/20 transition backdrop-blur-md border border-white/15 flex flex-col items-center justify-center">
           <div class="h-10 flex items-center justify-center mb-1.5 transition-transform duration-300 group-hover:scale-110">
             <img src="images/icon-table.png" alt="Tables" class="h-8 max-w-[56px] object-contain drop-shadow" />
           </div>
-          <span class="text-xs sm:text-sm font-serif text-white group-hover:text-amber-300 transition">Tables</span>
+          <span data-i18n="cat.tables" class="text-xs sm:text-sm font-serif text-white group-hover:text-amber-300 transition">Tables</span>
         </a>
       </div>
     </div>
@@ -410,12 +418,13 @@
   <section id="find-furniture" class="bg-stone-50 pt-8 pb-2 sm:pt-10 sm:pb-4">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-lg mx-auto text-center">
-        <h2 class="font-serif text-xl sm:text-2xl text-stone-900 font-normal mb-3">Find your furniture</h2>
+        <h2 data-i18n="search.title" class="font-serif text-xl sm:text-2xl text-stone-900 font-normal mb-3">Find your furniture</h2>
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input
             type="text"
             id="furniture-search-input"
+            data-i18n-placeholder="search.placeholder"
             placeholder="Search sofas, chairs, tables..."
             autocomplete="off"
             class="w-full pl-10 pr-10 py-2.5 sm:py-3 bg-white border border-stone-300 rounded-full text-base sm:text-sm text-stone-900 placeholder-stone-400 shadow-sm focus:outline-none focus:border-amber-800 focus:ring-2 focus:ring-amber-800/20 transition"
@@ -435,7 +444,7 @@
       <div id="furniture-search-results" class="hidden mt-8">
         <div class="flex items-center justify-between mb-4 pb-3 border-b border-stone-200">
           <p id="furniture-search-count" class="text-xs font-semibold uppercase tracking-wider text-stone-600"></p>
-          <button type="button" onclick="clearFurnitureSearch()" class="text-xs font-semibold text-amber-800 hover:underline">Clear search</button>
+          <button type="button" data-i18n="search.clear" onclick="clearFurnitureSearch()" class="text-xs font-semibold text-amber-800 hover:underline">Clear search</button>
         </div>
         <div id="furniture-search-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-8"></div>
       </div>
@@ -448,27 +457,27 @@
   <section id="sofas" class="moke-reveal-left max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 sm:pb-28 border-b border-stone-200">
     <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-stone-200 gap-4">
       <div>
-        <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Living Room Anchors</span>
-        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal">Sofas</h2>
-        <p class="text-stone-500 text-xs sm:text-sm mt-1">Sculpted for deep relaxation, tactile linen, and cloud-like comfort.</p>
+        <span data-i18n="sofas.eyebrow" class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Living Room Anchors</span>
+        <h2 data-i18n="cat.sofas" class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal">Sofas</h2>
+        <p data-i18n="sofas.sub" class="text-stone-500 text-xs sm:text-sm mt-1">Sculpted for deep relaxation, tactile linen, and cloud-like comfort.</p>
       </div>
 
       <!-- Option B: Sofas Material Filters -->
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <span class="text-[11px] uppercase tracking-wider text-stone-400 font-medium mr-1">Material:</span>
-        <button onclick="setSectionFilter('sofas', 'all')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-stone-900 text-white border-stone-900">
+        <span data-i18n="filter.material" class="text-[11px] uppercase tracking-wider text-stone-400 font-medium mr-1">Material:</span>
+        <button data-i18n="filter.all" onclick="setSectionFilter('sofas', 'all')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-stone-900 text-white border-stone-900">
           All
         </button>
-        <button onclick="setSectionFilter('sofas', 'leather')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.leather" onclick="setSectionFilter('sofas', 'leather')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Leather
         </button>
-        <button onclick="setSectionFilter('sofas', 'boucle')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.boucle" onclick="setSectionFilter('sofas', 'boucle')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Bouclé
         </button>
-        <button onclick="setSectionFilter('sofas', 'linen')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.linen" onclick="setSectionFilter('sofas', 'linen')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Linen
         </button>
-        <button onclick="setSectionFilter('sofas', 'wood')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.woodFrame" onclick="setSectionFilter('sofas', 'wood')" class="sofas-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Wood Frame
         </button>
       </div>
@@ -491,27 +500,27 @@
   <section id="chairs" class="moke-reveal-down max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-b border-stone-200">
     <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-stone-200 gap-4">
       <div>
-        <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Accent & Dining</span>
-        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal">Chairs</h2>
-        <p class="text-stone-500 text-xs sm:text-sm mt-1">Danish paper cord, bentwood walnut, and steam-curved silhouettes.</p>
+        <span data-i18n="chairs.eyebrow" class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Accent &amp; Dining</span>
+        <h2 data-i18n="cat.chairs" class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal">Chairs</h2>
+        <p data-i18n="chairs.sub" class="text-stone-500 text-xs sm:text-sm mt-1">Danish paper cord, bentwood walnut, and steam-curved silhouettes.</p>
       </div>
 
       <!-- Option B: Chairs Material Filters -->
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <span class="text-[11px] uppercase tracking-wider text-stone-400 font-medium mr-1">Material:</span>
-        <button onclick="setSectionFilter('chairs', 'all')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-stone-900 text-white border-stone-900">
+        <span data-i18n="filter.material" class="text-[11px] uppercase tracking-wider text-stone-400 font-medium mr-1">Material:</span>
+        <button data-i18n="filter.all" onclick="setSectionFilter('chairs', 'all')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-stone-900 text-white border-stone-900">
           All
         </button>
-        <button onclick="setSectionFilter('chairs', 'leather')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.leather" onclick="setSectionFilter('chairs', 'leather')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Leather
         </button>
-        <button onclick="setSectionFilter('chairs', 'wood')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
-          Oak & Cord
+        <button data-i18n="filter.oakCord" onclick="setSectionFilter('chairs', 'wood')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+          Oak &amp; Cord
         </button>
-        <button onclick="setSectionFilter('chairs', 'boucle')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.boucle" onclick="setSectionFilter('chairs', 'boucle')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Bouclé
         </button>
-        <button onclick="setSectionFilter('chairs', 'velvet')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+        <button data-i18n="filter.velvet" onclick="setSectionFilter('chairs', 'velvet')" class="chairs-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
           Velvet
         </button>
       </div>
@@ -534,22 +543,22 @@
   <section id="tables" class="moke-reveal-left max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-b border-stone-200">
     <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-stone-200 gap-4">
       <div>
-        <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Architectural Surfaces</span>
-        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal">Tables</h2>
-        <p class="text-stone-500 text-xs sm:text-sm mt-1">Fluted solid white oak, honed Italian travertine, and reclaimed elm.</p>
+        <span data-i18n="tables.eyebrow" class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-1 block">Architectural Surfaces</span>
+        <h2 data-i18n="cat.tables" class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal">Tables</h2>
+        <p data-i18n="tables.sub" class="text-stone-500 text-xs sm:text-sm mt-1">Fluted solid white oak, honed Italian travertine, and reclaimed elm.</p>
       </div>
 
       <!-- Option B: Tables Material Filters -->
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <span class="text-[11px] uppercase tracking-wider text-stone-400 font-medium mr-1">Material:</span>
-        <button onclick="setSectionFilter('tables', 'all')" class="tables-chip px-3 py-1.5 rounded-full border transition-all bg-stone-900 text-white border-stone-900">
+        <span data-i18n="filter.material" class="text-[11px] uppercase tracking-wider text-stone-400 font-medium mr-1">Material:</span>
+        <button data-i18n="filter.all" onclick="setSectionFilter('tables', 'all')" class="tables-chip px-3 py-1.5 rounded-full border transition-all bg-stone-900 text-white border-stone-900">
           All
         </button>
-        <button onclick="setSectionFilter('tables', 'wood')" class="tables-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
-          Solid Oak & Elm
+        <button data-i18n="filter.oakElm" onclick="setSectionFilter('tables', 'wood')" class="tables-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+          Solid Oak &amp; Elm
         </button>
-        <button onclick="setSectionFilter('tables', 'stone')" class="tables-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
-          Travertine & Marble
+        <button data-i18n="filter.travertineMarble" onclick="setSectionFilter('tables', 'stone')" class="tables-chip px-3 py-1.5 rounded-full border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-400">
+          Travertine &amp; Marble
         </button>
       </div>
     </div>
@@ -570,10 +579,10 @@
   <!-- ========================================================================= -->
   <section class="moke-reveal-down relative overflow-hidden pt-20 pb-14 sm:pt-28 sm:pb-20 px-4 text-center bg-stone-100 border-t border-stone-200">
     <div class="relative max-w-4xl mx-auto">
-      <blockquote class="text-4xl sm:text-6xl lg:text-[64px] font-normal text-stone-900 leading-tight mb-5" style="font-family: 'Great Vibes', cursive;">
+      <blockquote data-i18n="quote.text" class="text-4xl sm:text-6xl lg:text-[64px] font-normal text-stone-900 leading-tight mb-5" style="font-family: 'Great Vibes', cursive;">
         &ldquo;Good furniture speaks before you sit.&rdquo;
       </blockquote>
-      <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-amber-900/70 font-sans font-semibold">
+      <p data-i18n="quote.author" class="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-amber-900/70 font-sans font-semibold">
         &mdash; MOKONEN, FOUNDER OF MOKE FURNITURE
       </p>
     </div>
@@ -585,8 +594,8 @@
   <section id="why-moke" class="moke-reveal-left bg-stone-100 pt-8 pb-24 sm:pt-10 sm:pb-28 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto">
       <div class="text-center max-w-3xl mx-auto mb-14">
-        <span class="text-xs sm:text-sm font-semibold uppercase tracking-[0.28em] text-amber-900/80 block mb-3">Why Moke Furniture</span>
-        <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-stone-900 leading-tight">
+        <span data-i18n="why.eyebrow" class="text-xs sm:text-sm font-semibold uppercase tracking-[0.28em] text-amber-900/80 block mb-3">Why Moke Furniture</span>
+        <h2 data-i18n="why.title" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-stone-900 leading-tight">
           The Difference Is in the Detail
         </h2>
       </div>
@@ -594,32 +603,32 @@
       <div class="grid grid-cols-1 md:grid-cols-4 border border-stone-300/80 divide-y md:divide-y-0 md:divide-x divide-stone-300/80 bg-stone-50/60">
         <div class="p-8 sm:p-10">
           <span class="font-serif italic text-xl text-amber-800 block mb-4">I.</span>
-          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">100% Solid Timber</h3>
-          <p class="text-sm text-stone-600 leading-relaxed">
+          <h3 data-i18n="why.1.title" class="font-serif text-2xl text-stone-900 font-medium mb-3">100% Solid Timber</h3>
+          <p data-i18n="why.1.desc" class="text-sm text-stone-600 leading-relaxed">
             Every sofa, chair, and table is built from seasoned solid wood and inspected before leaving our workshop &mdash; no shortcuts, no hollow frames.
           </p>
         </div>
 
         <div class="p-8 sm:p-10">
           <span class="font-serif italic text-xl text-amber-800 block mb-4">II.</span>
-          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">Free Delivery</h3>
-          <p class="text-sm text-stone-600 leading-relaxed">
+          <h3 data-i18n="why.2.title" class="font-serif text-2xl text-stone-900 font-medium mb-3">Free Delivery</h3>
+          <p data-i18n="why.2.desc" class="text-sm text-stone-600 leading-relaxed">
             Order online in minutes and we deliver and assemble your furniture straight to your home in Bishoftu &amp; beyond, at no extra cost.
           </p>
         </div>
 
         <div class="p-8 sm:p-10">
           <span class="font-serif italic text-xl text-amber-800 block mb-4">III.</span>
-          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">Personal Guidance</h3>
-          <p class="text-sm text-stone-600 leading-relaxed">
+          <h3 data-i18n="why.3.title" class="font-serif text-2xl text-stone-900 font-medium mb-3">Personal Guidance</h3>
+          <p data-i18n="why.3.desc" class="text-sm text-stone-600 leading-relaxed">
             Tell us your room size or style &mdash; we help you choose the right fabric, finish, and piece for your home, not just a catalog photo.
           </p>
         </div>
 
         <div class="p-8 sm:p-10">
           <span class="font-serif italic text-xl text-amber-800 block mb-4">IV.</span>
-          <h3 class="font-serif text-2xl text-stone-900 font-medium mb-3">Built to Last</h3>
-          <p class="text-sm text-stone-600 leading-relaxed">
+          <h3 data-i18n="why.4.title" class="font-serif text-2xl text-stone-900 font-medium mb-3">Built to Last</h3>
+          <p data-i18n="why.4.desc" class="text-sm text-stone-600 leading-relaxed">
             A workshop shaped by craft, honesty, and a 2-year structural frame guarantee you can count on every day.
           </p>
         </div>
@@ -634,31 +643,31 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-2 block">Our Philosophy</span>
-          <h2 class="font-serif text-3xl sm:text-5xl font-normal text-stone-900 leading-tight mb-6">
+          <span data-i18n="hero.philosophy" class="text-xs font-semibold uppercase tracking-widest text-amber-900 mb-2 block">Our Philosophy</span>
+          <h2 data-i18n="about.title" class="font-serif text-3xl sm:text-5xl font-normal text-stone-900 leading-tight mb-6">
             Furniture made for real living, built to span generations.
           </h2>
-          <p class="text-stone-600 leading-relaxed mb-4">
+          <p data-i18n="about.p1" class="text-stone-600 leading-relaxed mb-4">
             Moke Furniture began with a simple belief: the pieces you live with every day should feel personal, honest, and built to last. What started as a passion for fine woodwork and everyday comfort grew into a workshop shaped by craftsmanship, authenticity, and taste.
           </p>
-          <p class="text-stone-600 leading-relaxed mb-4">
+          <p data-i18n="about.p2" class="text-stone-600 leading-relaxed mb-4">
             At Moke Furniture, we build signature sofas, chairs, and tables that feel refined, welcoming, and true to your space — whether you want something fresh and modern, or warm and quietly luxurious.
           </p>
-          <p class="text-stone-600 leading-relaxed mb-6">
+          <p data-i18n="about.p3" class="text-stone-600 leading-relaxed mb-6">
             Every piece is handcrafted with care from solid timber and durable fabrics, so you can furnish your home with confidence and enjoy comfort that feels unmistakably yours.
           </p>
           <div class="grid grid-cols-3 gap-4 sm:gap-6 pt-5 border-t border-stone-200">
             <div>
               <span class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">100%</span>
-              <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Solid Timber Craft</span>
+              <span data-i18n="about.stat1" class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Solid Timber Craft</span>
             </div>
             <div>
-              <span class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">Free</span>
-              <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Delivery &amp; Assembly</span>
+              <span data-i18n="cart.free" class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">Free</span>
+              <span data-i18n="about.stat2" class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Delivery &amp; Assembly</span>
             </div>
             <div>
-              <span class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">Carefully</span>
-              <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Built to Order</span>
+              <span data-i18n="about.carefully" class="font-serif text-2xl sm:text-3xl text-stone-900 font-normal">Carefully</span>
+              <span data-i18n="about.stat3" class="block text-[11px] sm:text-xs uppercase tracking-wider text-stone-500 mt-1">Built to Order</span>
             </div>
           </div>
         </div>
@@ -670,7 +679,7 @@
             class="w-full h-full object-cover"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-900/60 to-transparent flex items-end p-8">
-            <p class="text-white text-xs uppercase tracking-widest font-medium">Moke Workshop • Bishoftu, Ethiopia</p>
+            <p data-i18n="about.caption" class="text-white text-xs uppercase tracking-widest font-medium">Moke Workshop • Bishoftu, Ethiopia</p>
           </div>
         </div>
       </div>
@@ -714,24 +723,24 @@
   <section id="how-to-order" class="moke-reveal-left bg-white border-t border-stone-200 py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-xl mx-auto mb-10">
-        <span class="text-xs uppercase tracking-widest text-amber-700 font-semibold mb-2 block">Simple &amp; secure</span>
-        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900">How to order</h2>
+        <span data-i18n="order.eyebrow" class="text-xs uppercase tracking-widest text-amber-700 font-semibold mb-2 block">Simple &amp; secure</span>
+        <h2 data-i18n="order.title" class="font-serif text-3xl sm:text-4xl text-stone-900">How to order</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6">
           <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">1</span>
-          <h3 class="font-serif text-xl text-stone-900 mb-1.5">Choose your pieces</h3>
-          <p class="text-sm text-stone-500 leading-relaxed">Browse our sofas, chairs and tables, pick your color, and add them to your bag.</p>
+          <h3 data-i18n="order.s1.title" class="font-serif text-xl text-stone-900 mb-1.5">Choose your pieces</h3>
+          <p data-i18n="order.s1.desc" class="text-sm text-stone-500 leading-relaxed">Browse our sofas, chairs and tables, pick your color, and add them to your cart.</p>
         </div>
         <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6">
           <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">2</span>
-          <h3 class="font-serif text-xl text-stone-900 mb-1.5">Pay by transfer</h3>
-          <p class="text-sm text-stone-500 leading-relaxed">Send the full amount by CBE Bank or Telebirr, then upload a screenshot of your receipt at checkout.</p>
+          <h3 data-i18n="order.s2.title" class="font-serif text-xl text-stone-900 mb-1.5">Pay by transfer</h3>
+          <p data-i18n="order.s2.desc" class="text-sm text-stone-500 leading-relaxed">Send the full amount by CBE Bank or Telebirr, then upload a screenshot of your receipt at checkout.</p>
         </div>
         <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6">
           <span class="w-9 h-9 rounded-full bg-stone-900 text-white text-sm font-semibold flex items-center justify-center mb-4">3</span>
-          <h3 class="font-serif text-xl text-stone-900 mb-1.5">We confirm and deliver</h3>
-          <p class="text-sm text-stone-500 leading-relaxed">We verify your payment, then call you to agree on the delivery day and time.</p>
+          <h3 data-i18n="order.s3.title" class="font-serif text-xl text-stone-900 mb-1.5">We confirm and deliver</h3>
+          <p data-i18n="order.s3.desc" class="text-sm text-stone-500 leading-relaxed">We verify your payment, then call you to agree on the delivery day and time.</p>
         </div>
       </div>
     </div>
@@ -762,14 +771,14 @@
             </svg>
           </div>
         </div>
-        <h3 class="font-serif text-3xl text-stone-900 mb-5">Delivery</h3>
+        <h3 data-i18n="delivery.title" class="font-serif text-3xl text-stone-900 mb-5">Delivery</h3>
         <div class="space-y-4 text-sm">
           <div data-site-wrap>
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-stone-500 block mb-1">Where we deliver</span>
+            <span data-i18n="delivery.where" class="text-[11px] uppercase tracking-wider font-semibold text-stone-500 block mb-1">Where we deliver</span>
             <p class="text-stone-900" data-site-text="deliveryAreas"></p>
           </div>
           <div data-site-wrap>
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-stone-500 block mb-1">Delivery times</span>
+            <span data-i18n="delivery.times" class="text-[11px] uppercase tracking-wider font-semibold text-stone-500 block mb-1">Delivery times</span>
             <p class="text-stone-900" data-site-text="deliveryTimes"></p>
           </div>
           <p class="text-stone-500 pt-1" data-site-wrap><span data-site-text="deliveryNote"></span></p>
@@ -780,21 +789,21 @@
         <div class="w-11 h-11 rounded-full bg-white/10 text-amber-300 flex items-center justify-center mb-5">
           <i data-lucide="map-pin" class="w-5 h-5"></i>
         </div>
-        <h3 class="font-serif text-3xl mb-5">Visit &amp; contact</h3>
+        <h3 data-i18n="visit.title" class="font-serif text-3xl mb-5">Visit &amp; contact</h3>
         <div class="space-y-4 text-sm">
           <div data-site-wrap>
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-white/50 block mb-1">Studio</span>
+            <span data-i18n="visit.studio" class="text-[11px] uppercase tracking-wider font-semibold text-white/50 block mb-1">Studio</span>
             <p data-site-text="address"></p>
           </div>
           <div data-site-wrap>
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-white/50 block mb-1">Opening hours</span>
+            <span data-i18n="visit.hours" class="text-[11px] uppercase tracking-wider font-semibold text-white/50 block mb-1">Opening hours</span>
             <p data-site-text="hours"></p>
           </div>
         </div>
         <div class="flex flex-wrap gap-3 mt-7">
-          <a data-site-link="maps" target="_blank" rel="noopener" class="px-5 py-3 bg-white text-stone-900 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-amber-100 transition">Get directions</a>
+          <a data-site-link="maps" data-i18n="visit.directions" target="_blank" rel="noopener" class="px-5 py-3 bg-white text-stone-900 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-amber-100 transition">Get directions</a>
           <a data-site-link="whatsapp" target="_blank" rel="noopener" class="px-5 py-3 bg-amber-700 hover:bg-amber-600 text-white rounded-full text-xs font-semibold uppercase tracking-widest transition">WhatsApp</a>
-          <a data-site-link="call" class="px-5 py-3 border border-white/30 hover:bg-white/10 text-white rounded-full text-xs font-semibold uppercase tracking-widest transition">Call us</a>
+          <a data-site-link="call" data-i18n="visit.call" class="px-5 py-3 border border-white/30 hover:bg-white/10 text-white rounded-full text-xs font-semibold uppercase tracking-widest transition">Call us</a>
         </div>
       </div>
     </div>
@@ -995,11 +1004,11 @@
             MOKE
           </div>
           <span class="text-[9px] uppercase tracking-[0.35em] text-stone-400 block mb-4">FURNITURE</span>
-          <p class="text-stone-500 max-w-sm text-xs leading-relaxed mb-6">
+          <p data-i18n="footer.desc" class="text-stone-500 max-w-sm text-xs leading-relaxed mb-6">
             Architectural furniture designed for mindful living. Sofas, dining & lounge chairs, and sculptural tables handcrafted with FSC-certified timber.
           </p>
           <div>
-            <span class="text-[10px] uppercase tracking-[0.25em] text-stone-400 font-semibold block mb-3">Follow us</span>
+            <span data-i18n="footer.follow" class="text-[10px] uppercase tracking-[0.25em] text-stone-400 font-semibold block mb-3">Follow us</span>
             <div class="flex flex-wrap gap-2.5">
               <a data-site-link="instagram" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" class="w-10 h-10 rounded-full border border-stone-300 text-stone-700 hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white hover:border-transparent hover:scale-110 hover:shadow-md transition-all duration-200 flex items-center justify-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
               <a data-site-link="tiktok" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok" class="group w-10 h-10 rounded-full border border-stone-300 text-stone-700 hover:bg-[#010101] hover:text-white hover:border-transparent hover:ring-2 hover:ring-[#25F4EE]/60 hover:scale-110 hover:shadow-md transition-all duration-200 flex items-center justify-center"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="transition-all duration-200 group-hover:[filter:drop-shadow(-1px_-1px_0_#25F4EE)_drop-shadow(1px_1px_0_#FE2C55)]"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
@@ -1013,29 +1022,29 @@
         </div>
 
         <div>
-          <h4 class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Collection</h4>
+          <h4 data-i18n="nav.collection" class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Collection</h4>
           <ul class="space-y-2.5">
-            <li><a href="#sofas" class="hover:text-stone-900 transition">Sofas</a></li>
-            <li><a href="#chairs" class="hover:text-stone-900 transition">Chairs</a></li>
-            <li><a href="#tables" class="hover:text-stone-900 transition">Tables</a></li>
-            <li><a href="#about" class="hover:text-stone-900 transition">Craftsmanship</a></li>
-            <li><a href="#how-to-order" class="hover:text-stone-900 transition">How to order</a></li>
-            <li><a href="#delivery" class="hover:text-stone-900 transition">Delivery &amp; visit</a></li>
+            <li><a href="#sofas" data-i18n="cat.sofas" class="hover:text-stone-900 transition">Sofas</a></li>
+            <li><a href="#chairs" data-i18n="cat.chairs" class="hover:text-stone-900 transition">Chairs</a></li>
+            <li><a href="#tables" data-i18n="cat.tables" class="hover:text-stone-900 transition">Tables</a></li>
+            <li><a href="#about" data-i18n="hero.philosophy" class="hover:text-stone-900 transition">Craftsmanship</a></li>
+            <li><a href="#how-to-order" data-i18n="order.title" class="hover:text-stone-900 transition">How to order</a></li>
+            <li><a href="#delivery" data-i18n="visit.title" class="hover:text-stone-900 transition">Delivery &amp; visit</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Services</h4>
+          <h4 data-i18n="footer.services" class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Services</h4>
           <ul class="space-y-2.5">
-            <li><a href="javascript:void(0)" onclick="showToast('Free delivery and white-glove assembly on all orders')" class="hover:text-stone-900 transition">White-Glove Assembly</a></li>
-            <li><a href="javascript:void(0)" onclick="showToast('Sample kit contains 8 tactile wood & fabric swatches')" class="hover:text-stone-900 transition">Material Swatches</a></li>
-            <li><a href="javascript:void(0)" onclick="showToast('2-Year Warranty covers solid timber frame and structural joints')" class="hover:text-stone-900 transition">2-Year Warranty</a></li>
-            <li><a href="javascript:void(0)" onclick="showToast('30-Day in-home trial included with all orders')" class="hover:text-stone-900 transition">30-Day In-Home Trial</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.assembly" onclick="showToast('Free delivery and white-glove assembly on all orders')" class="hover:text-stone-900 transition">White-Glove Assembly</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.swatches" onclick="showToast('Sample kit contains 8 tactile wood & fabric swatches')" class="hover:text-stone-900 transition">Material Swatches</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.warranty" onclick="showToast('2-Year Warranty covers solid timber frame and structural joints')" class="hover:text-stone-900 transition">2-Year Warranty</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.trial" onclick="showToast('30-Day in-home trial included with all orders')" class="hover:text-stone-900 transition">30-Day In-Home Trial</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Visit Our Studio</h4>
+          <h4 data-i18n="footer.visitTitle" class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Visit Our Studio</h4>
           <ul class="space-y-2.5 text-stone-500">
             <li data-site-wrap><span data-site-text="address"></span></li>
             <li data-site-wrap class="text-stone-900 font-medium"><span data-site-text="hours"></span></li>
@@ -1092,7 +1101,7 @@
     <div class="px-6 pt-6 pb-4 bg-white border-b border-stone-200 flex items-start justify-between">
       <div>
         <p class="text-[10px] uppercase tracking-[0.25em] text-amber-700 mb-1">Moke Furniture</p>
-        <h3 class="font-serif text-3xl text-stone-900 leading-none">Your Bag</h3>
+        <h3 data-i18n="cart.title" class="font-serif text-3xl text-stone-900 leading-none">Your Cart</h3>
         <p id="cart-count-label" class="text-xs text-stone-500 mt-1.5">0 items</p>
       </div>
       <button id="close-cart-btn" class="p-2 -mr-2 rounded-full hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition" aria-label="Close bag">
@@ -1116,21 +1125,21 @@
     <!-- Footer Checkout -->
     <div class="px-6 pt-5 bg-white border-t border-stone-200 shadow-[0_-8px_24px_-12px_rgba(31,21,16,0.15)]" style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
       <div class="flex justify-between items-center text-sm text-stone-600 mb-2">
-        <span>Subtotal</span>
+        <span data-i18n="cart.subtotal">Subtotal</span>
         <span id="cart-subtotal" class="font-medium text-stone-900">0 Birr</span>
       </div>
       <div class="flex justify-between items-center text-sm text-stone-600 mb-4">
-        <span>Delivery</span>
-        <span class="text-amber-800 font-medium">Free</span>
+        <span data-i18n="cart.delivery">Delivery</span>
+        <span data-i18n="cart.free" class="text-amber-800 font-medium">Free</span>
       </div>
       <div class="flex justify-between items-baseline pt-4 border-t border-stone-200 mb-5">
-        <span class="font-serif text-xl text-stone-900">Total</span>
+        <span data-i18n="cart.total" class="font-serif text-xl text-stone-900">Total</span>
         <span id="cart-total" class="font-semibold text-xl text-stone-900">0 Birr</span>
       </div>
       <button 
         id="checkout-btn" 
         class="w-full py-4 bg-stone-900 hover:bg-amber-800 text-white rounded-xl text-xs font-semibold uppercase tracking-widest transition-colors duration-300 flex items-center justify-center gap-2">
-        Proceed to Checkout <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <span data-i18n="cart.proceed">Proceed to Checkout</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
     </div>
   </div>
@@ -1482,6 +1491,7 @@
   <!-- Scripts -->
   <script src="data/products.js"></script>
   <script src="data/db.js"></script>
+  <script src="data/i18n.js"></script>
   <script src="app.js"></script>
   <script>
     // Mobile menu toggle
