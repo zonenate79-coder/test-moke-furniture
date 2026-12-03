@@ -585,19 +585,77 @@ function closeAuthModal() {
   }
 }
 
+function openLegalModal(type) {
+  const modal = document.getElementById('legal-modal');
+  const titleEl = document.getElementById('legal-modal-title');
+  const bodyEl = document.getElementById('legal-modal-body');
+  if (!modal || !titleEl || !bodyEl) return;
+
+  if (type === 'privacy') {
+    titleEl.textContent = _t('legal.privacyTitle', 'Privacy Policy');
+    bodyEl.textContent = _t('legal.privacyBody', 'Moke Furniture collects only the details needed to process and deliver your order.');
+  } else {
+    titleEl.textContent = _t('legal.termsTitle', 'Terms of Service');
+    bodyEl.textContent = _t('legal.termsBody', 'All orders are confirmed once full payment via CBE Bank or Telebirr is verified.');
+  }
+  modal.classList.remove('hidden');
+  setupIcons();
+}
+
+function closeLegalModal() {
+  const modal = document.getElementById('legal-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
 function switchAuthView(view) {
   const loginView = document.getElementById('auth-login-view');
   const signupView = document.getElementById('auth-signup-view');
   const forgotView = document.getElementById('auth-forgot-view');
+  const heading = document.getElementById('auth-modal-heading');
+  const sub = document.getElementById('auth-modal-sub');
+  const tabs = document.getElementById('auth-mode-tabs');
+  const tabLogin = document.getElementById('auth-tab-login');
+  const tabSignup = document.getElementById('auth-tab-signup');
   
   if (loginView) loginView.classList.add('hidden');
   if (signupView) signupView.classList.add('hidden');
   if (forgotView) forgotView.classList.add('hidden');
 
-  if (view === 'login' && loginView) loginView.classList.remove('hidden');
-  if (view === 'signup' && signupView) signupView.classList.remove('hidden');
-  if (view === 'forgot' && forgotView) forgotView.classList.remove('hidden');
+  const activeCls = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-stone-900 shadow-sm transition';
+  const idleCls = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white/75 hover:text-white transition';
+
+  if (view === 'login' && loginView) {
+    loginView.classList.remove('hidden');
+    if (tabs) tabs.classList.remove('hidden');
+    if (tabLogin) tabLogin.className = activeCls;
+    if (tabSignup) tabSignup.className = idleCls;
+    if (heading) heading.textContent = _t('auth.welcome', 'Welcome Back');
+    if (sub) sub.textContent = _t('auth.loginSub', 'Sign in to place orders and track delivery.');
+  } else if (view === 'signup' && signupView) {
+    signupView.classList.remove('hidden');
+    if (tabs) tabs.classList.remove('hidden');
+    if (tabLogin) tabLogin.className = idleCls;
+    if (tabSignup) tabSignup.className = activeCls;
+    if (heading) heading.textContent = _t('auth.signupTitle', 'Create Account');
+    if (sub) sub.textContent = _t('auth.signupSub', 'Join Moke Furniture for easy ordering & tracking.');
+  } else if (view === 'forgot' && forgotView) {
+    forgotView.classList.remove('hidden');
+    if (tabs) tabs.classList.add('hidden');
+    if (heading) heading.textContent = _t('auth.forgotTitle', 'Reset Password');
+    if (sub) sub.textContent = _t('auth.forgotSub', "Enter your email and we'll send a reset link.");
+  }
   setupIcons();
+}
+
+function toggleAuthPass(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  if (btn) {
+    btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+    setupIcons();
+  }
 }
 
 async function handleCustomerLogin(e) {
@@ -608,6 +666,13 @@ async function handleCustomerLogin(e) {
   const btn = document.getElementById('login-submit-btn');
 
   if (errEl) errEl.classList.add('hidden');
+  if (!password || password.length < 8) {
+    if (errEl) {
+      errEl.textContent = _t('auth.passErr', 'Password must be at least 8 characters.');
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
   if (btn) btn.disabled = true;
 
   try {
@@ -630,10 +695,25 @@ async function handleCustomerSignup(e) {
   const name = document.getElementById('signup-name')?.value.trim();
   const email = document.getElementById('signup-email')?.value.trim();
   const password = document.getElementById('signup-password')?.value;
+  const agreeBox = document.getElementById('signup-agree');
   const errEl = document.getElementById('signup-error-msg');
   const btn = document.getElementById('signup-submit-btn');
 
   if (errEl) errEl.classList.add('hidden');
+  if (!password || password.length < 8) {
+    if (errEl) {
+      errEl.textContent = _t('auth.passErr', 'Password must be at least 8 characters.');
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
+  if (agreeBox && !agreeBox.checked) {
+    if (errEl) {
+      errEl.textContent = _t('auth.agreeErr', 'Please agree to the Terms of Service and Privacy Policy.');
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
   if (btn) btn.disabled = true;
 
   try {
