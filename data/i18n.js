@@ -31,7 +31,23 @@ window.MokeI18N = {
     // Search
     'search.title': { en: 'Find your furniture', am: 'የሚፈልጉትን የቤት ዕቃ ይፈልጉ' },
     'search.placeholder': { en: 'Search sofas, chairs, tables...', am: 'ሶፋ፣ ወንበር፣ ጠረጴዛ ይፈልጉ...' },
-    'search.clear': { en: 'Clear search', am: 'ፍለጋን አጽዳ' },
+    'search.clear': { en: 'Clear all', am: 'ሁሉንም አጽዳ' },
+    'search.reset': { en: 'Reset', am: 'ዳግም አስጀምር' },
+    'search.filterBtn': { en: 'Filter', am: 'ማጣሪያ' },
+    'search.done': { en: 'Done', am: 'ተጠናቋል' },
+    'search.catLabel': { en: 'Category', am: 'ምድብ' },
+    'search.priceLabel': { en: 'Price Range', am: 'የዋጋ ክልል' },
+    'search.sortLabel': { en: 'Sort By', am: 'ቅደም ተከተል' },
+    'search.catAll': { en: 'All Categories', am: 'ሁሉም ምድቦች' },
+    'search.priceAll': { en: 'Any Price', am: 'ማንኛውም ዋጋ' },
+    'search.priceUnder25': { en: 'Under 25,000 ETB', am: 'ከ25,000 ብር በታች' },
+    'search.price25to50': { en: '25,000 – 50,000 ETB', am: '25,000 – 50,000 ብር' },
+    'search.price50to80': { en: '50,000 – 80,000 ETB', am: '50,000 – 80,000 ብር' },
+    'search.priceOver80': { en: '80,000+ ETB', am: 'ከ80,000 ብር በላይ' },
+    'search.sortFeatured': { en: 'Sort: Featured', am: 'ቅደም ተከተል፦ የተመረጡ' },
+    'search.sortLowHigh': { en: 'Price: Low to High', am: 'ዋጋ፦ ከዝቅተኛ ወደ ከፍተኛ' },
+    'search.sortHighLow': { en: 'Price: High to Low', am: 'ዋጋ፦ ከከፍተኛ ወደ ዝቅተኛ' },
+    'search.sortRating': { en: 'Top Rated', am: 'ከፍተኛ ደረጃ የተሰጣቸው' },
 
     // Sections Headers & Filters
     'sofas.eyebrow': { en: 'Living Room Anchors', am: 'የሳሎን ዋና ዕቃዎች' },
@@ -240,6 +256,9 @@ window.MokeI18N = {
     'auth.backLogin': { en: '← Back to Log In', am: '← ወደ መግቢያ ተመለስ' },
     'auth.passPlaceholder': { en: 'At least 8 characters', am: 'ቢያንስ 8 ፊደላት/ቁጥሮች' },
     'auth.passErr': { en: 'Password must be at least 8 characters.', am: 'የይለፍ ቃል ቢያንስ 8 ፊደላት ወይም ቁጥሮች መሆን አለበት።' },
+    'auth.guest': { en: 'Continue as Guest', am: 'እንደ እንግዳ ይቀጥሉ' },
+    'auth.guestSub': { en: 'Order quickly without creating a password', am: 'የይለፍ ቃል ሳይፈጥሩ በፍጥነት ይዘዙ' },
+    'pay.email': { en: 'Email address *', am: 'ኢሜይል *' },
     'orders.title': { en: 'My Orders', am: 'ትዕዛዞቼ' },
     'orders.sub': { en: 'Track your payment verification and delivery', am: 'የክፍያ ማረጋገጫዎን እና የማድረሻ ሁኔታን ይከታተሉ' }
   },
@@ -379,11 +398,17 @@ window.MokeI18N = {
       if (val) el.setAttribute('placeholder', val);
     });
 
+    const langText = this.lang === 'am' ? 'EN' : 'አማ';
+    const langTitle = this.lang === 'am' ? 'Switch to English' : 'ወደ አማርኛ ቀይር';
     const deskBtn = document.getElementById('lang-toggle-btn');
     if (deskBtn) {
-      deskBtn.textContent = this.lang === 'am' ? 'EN' : 'አማ';
-      deskBtn.title = this.lang === 'am' ? 'Switch to English' : 'ወደ አማርኛ ቀይር';
+      deskBtn.textContent = langText;
+      deskBtn.title = langTitle;
     }
+    document.querySelectorAll('[data-lang-mirror="true"]').forEach(btn => {
+      btn.textContent = langText;
+      btn.title = langTitle;
+    });
     const mobLabel = document.getElementById('mobile-lang-label');
     if (mobLabel) {
       mobLabel.textContent = this.lang === 'am' ? 'English' : 'አማርኛ';
@@ -410,6 +435,9 @@ window.MokeI18N = {
     } else {
       const deskBtn = document.getElementById('lang-toggle-btn');
       if (deskBtn) deskBtn.textContent = 'አማ';
+      document.querySelectorAll('[data-lang-mirror="true"]').forEach(btn => {
+        btn.textContent = 'አማ';
+      });
       const mobLabel = document.getElementById('mobile-lang-label');
       if (mobLabel) mobLabel.textContent = 'አማርኛ';
     }
