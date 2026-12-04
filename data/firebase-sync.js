@@ -53,7 +53,14 @@ window.MokeCloud = {
         }
         const cloudProducts = [];
         snapshot.forEach(doc => {
-          cloudProducts.push({ id: doc.id, ...doc.data() });
+          const d = doc.data() || {};
+          const rawGallery = Array.isArray(d.images) ? d.images : [];
+          const normalizedImages = [d.image, ...rawGallery].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+          cloudProducts.push({
+            id: doc.id,
+            ...d,
+            images: normalizedImages
+          });
         });
         localStorage.setItem('moke_custom_products', JSON.stringify(cloudProducts));
         console.log(`⚡ Received ${cloudProducts.length} live products from Firebase Cloud.`);
@@ -74,10 +81,24 @@ window.MokeCloud = {
     }
     try {
       const docId = product.id;
-      const cleanData = { ...product };
-      delete cleanData.id;
+      const cleanData = {};
+      Object.keys(product).forEach(k => {
+        if (k !== 'id' && product[k] !== undefined) {
+          cleanData[k] = product[k];
+        }
+      });
+      const rawGallery = Array.isArray(cleanData.images) ? cleanData.images : [];
+      cleanData.images = [cleanData.image, ...rawGallery]
+        .filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+
+      const byteSize = new Blob([JSON.stringify(cleanData)]).size;
+      if (byteSize > 940000) {
+        alert('This product has too many large offline photos for Firestore (max ~940 KB combined). Please wait for cloud upload or remove an extra photo.');
+        return false;
+      }
+
       await firestoreDb.collection(this.COLLECTIONS.PRODUCTS).doc(docId).set(cleanData, { merge: true });
-      console.log('✅ Successfully saved piece to Cloud Firestore:', docId);
+      console.log('✅ Successfully saved piece & gallery photos to Cloud Firestore:', docId, `(${cleanData.images.length} photos)`);
       return true;
     } catch (e) {
       console.error('❌ Error saving product to Firebase:', e);
