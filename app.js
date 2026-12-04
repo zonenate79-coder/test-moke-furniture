@@ -18,6 +18,8 @@ const state = {
   activeQuickView: null,
   selectedColorIndex: 0,
   quickViewQty: 1,
+  quickViewSlide: 0,
+  quickViewDetailsOpen: false,
 };
 
 // Independent Section State (Option B: Starts with 6 pieces directly)
@@ -1122,13 +1124,19 @@ function renderAllSections() {
   }
 }
 
+function getProductPhotos(product) {
+  if (!product) return [];
+  const extras = Array.isArray(product.images) ? product.images : [];
+  return [product.image, ...extras].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+}
+
 function renderProductCard(product) {
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
 
   return `
     <div class="group flex flex-col bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-stone-200/80 hover:border-stone-400 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
       <!-- Image Container -->
-      <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}')">
+      <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}', 0)">
         <img 
           src="${product.image}" 
           alt="${escapeHtml(product.name)}" 
@@ -1138,9 +1146,11 @@ function renderProductCard(product) {
         
         <!-- Badges -->
         <div class="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 flex flex-col gap-1 z-10">
-          <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-medium tracking-wide uppercase bg-white/95 backdrop-blur-sm text-stone-900 rounded-full shadow-sm">
-            ${escapeHtml(product.tag || '')}
-          </span>
+          ${product.tag ? `
+            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-medium tracking-wide uppercase bg-white/95 backdrop-blur-sm text-stone-900 rounded-full shadow-sm">
+              ${escapeHtml(product.tag)}
+            </span>
+          ` : ''}
           ${discount ? `
             <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wide uppercase bg-amber-800 text-white rounded-full shadow-sm w-fit">
               ${_t('word.save', 'Save')} ${discount}%
@@ -1151,12 +1161,12 @@ function renderProductCard(product) {
         <!-- Quick View Hover Button (Desktop Only) -->
         <div class="hidden sm:flex absolute inset-x-4 bottom-4 z-10 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 gap-2">
           <button 
-            onclick="event.stopPropagation(); openQuickView('${product.id}')"
+            onclick="event.stopPropagation(); openQuickView('${product.id}', 0)"
             class="flex-1 py-2.5 px-4 bg-white/95 hover:bg-white text-stone-900 text-xs font-medium uppercase tracking-wider rounded-xl backdrop-blur-sm shadow-md transition flex items-center justify-center gap-1.5">
             <i data-lucide="eye" class="w-3.5 h-3.5"></i> ${_t('qv.quickView', 'Quick View')}
           </button>
           <button 
-            onclick="event.stopPropagation(); quickAddToCart('${product.id}')"
+            onclick="event.stopPropagation(); quickAddToCart('${product.id}', this)"
             class="p-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl shadow-md transition" 
             title="Add to Bag">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
@@ -1169,20 +1179,28 @@ function renderProductCard(product) {
         <div>
           <!-- Title -->
           <h3 
-            onclick="openQuickView('${product.id}')"
+            onclick="openQuickView('${product.id}', 0)"
             class="font-serif text-xs sm:text-base text-stone-900 font-normal leading-tight sm:leading-snug hover:text-amber-900 transition cursor-pointer mb-1 line-clamp-1">
             ${escapeHtml(product.name)}
           </h3>
         </div>
 
-        <!-- Bottom Row: Clean Price -->
-        <div class="pt-1.5 sm:pt-2 border-t border-stone-100 flex items-center justify-between">
-          <div class="flex items-baseline gap-1.5 sm:gap-2">
+        <!-- Bottom Row: Clean Price + Web App Only (+) Button -->
+        <div class="pt-1.5 sm:pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+          <div class="flex items-baseline gap-1.5 sm:gap-2 min-w-0 flex-wrap">
             <span class="text-xs sm:text-base font-semibold text-stone-900">${product.price.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
             ${product.originalPrice ? `
               <span class="text-[10px] sm:text-xs text-stone-400 line-through">${product.originalPrice.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
             ` : ''}
           </div>
+          <button
+            type="button"
+            onclick="event.stopPropagation(); quickAddToCart('${product.id}', this)"
+            class="flex sm:hidden shrink-0 w-7 h-7 rounded-full bg-stone-900 hover:bg-amber-800 active:scale-90 text-white items-center justify-center shadow-sm transition"
+            title="Add to Cart"
+            aria-label="Add ${escapeHtml(product.name)} to cart">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -1471,18 +1489,54 @@ function cleanText(v, blanks) {
   return t;
 }
 
-function openQuickView(productId) {
+function parseProductDimensionCols(dimStr, seatStr) {
+  const cols = [];
+  const rawDim = cleanText(dimStr, ['Custom Dimensions']);
+  const rawSeat = cleanText(seatStr, ['Standard']);
+  if (rawDim) {
+    const m = rawDim.match(/^(?:Ø\s*)?(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)(?:\s*[×xX]\s*(\d+(?:\.\d+)?))?\s*([a-zA-Z]+)?$/);
+    if (m) {
+      const unit = m[4] ? ' ' + m[4] : ' cm';
+      if (m[3]) {
+        cols.push([_t('qv.width', 'Width'), m[1] + unit]);
+        cols.push([_t('qv.depth', 'Depth'), m[2] + unit]);
+        cols.push([_t('qv.height', 'Height'), m[3] + unit]);
+      } else {
+        cols.push([rawDim.startsWith('Ø') ? _t('qv.diameter', 'Diameter') : _t('qv.width', 'Width'), m[1] + unit]);
+        cols.push([_t('qv.height', 'Height'), m[2] + unit]);
+      }
+    } else {
+      cols.push([_t('qv.dimensions', 'Dimensions'), rawDim]);
+    }
+  }
+  if (rawSeat) {
+    cols.push([_t('qv.seatShort', 'Seat height'), rawSeat]);
+  }
+  return cols;
+}
+
+function openQuickView(productId, initialSlide = 0) {
   const product = activeProducts.find(p => p.id === productId);
   if (!product) return;
 
   state.activeQuickView = product;
   state.selectedColorIndex = 0;
   state.quickViewQty = 1;
+  state.quickViewSlide = initialSlide || 0;
+  state.quickViewDetailsOpen = false;
 
   renderQuickViewModal();
   quickViewModal.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
   setupIcons();
+
+  if (state.quickViewSlide > 0) {
+    requestAnimationFrame(() => {
+      const track = document.getElementById('qv-slider-track');
+      if (track) track.scrollLeft = state.quickViewSlide * (track.clientWidth || 1);
+    });
+  }
+  syncQuickViewScrollMode();
 }
 
 function closeQuickView() {
@@ -1491,12 +1545,65 @@ function closeQuickView() {
   document.body.classList.remove('overflow-hidden');
 }
 
+function scrollQuickViewSlider(dir) {
+  const track = document.getElementById('qv-slider-track');
+  if (!track) return;
+  const w = track.clientWidth || 1;
+  const maxIdx = track.children.length - 1;
+  const curIdx = Math.round(track.scrollLeft / w);
+  const nextIdx = Math.max(0, Math.min(maxIdx, curIdx + dir));
+  state.quickViewSlide = nextIdx;
+  track.scrollTo({ left: nextIdx * w, behavior: 'smooth' });
+}
+
+function goToQuickViewSlide(idx) {
+  const track = document.getElementById('qv-slider-track');
+  if (!track) return;
+  state.quickViewSlide = idx;
+  track.scrollTo({ left: idx * (track.clientWidth || 1), behavior: 'smooth' });
+}
+
+function updateQuickViewDots(track) {
+  const w = track.clientWidth || 1;
+  const idx = Math.round(track.scrollLeft / w);
+  state.quickViewSlide = idx;
+  document.querySelectorAll('#qv-slider-dots button').forEach((dot, i) => {
+    dot.classList.toggle('bg-white', i === idx);
+    dot.classList.toggle('w-4', i === idx);
+    dot.classList.toggle('bg-white/55', i !== idx);
+    dot.classList.toggle('w-1.5', i !== idx);
+  });
+}
+
+function syncQuickViewScrollMode() {
+  const panel = quickViewModal ? quickViewModal.querySelector('.moke-modal-panel') : null;
+  if (!panel) return;
+  if (state.quickViewDetailsOpen) {
+    panel.classList.remove('overflow-hidden');
+    panel.classList.add('overflow-y-auto');
+  } else {
+    panel.classList.add('overflow-hidden');
+    panel.classList.remove('overflow-y-auto');
+    panel.scrollTop = 0;
+  }
+}
+
+function toggleQuickViewDetails() {
+  state.quickViewDetailsOpen = !state.quickViewDetailsOpen;
+  const body = document.getElementById('qv-details-body');
+  const chev = document.getElementById('qv-details-chevron');
+  if (body) body.classList.toggle('hidden', !state.quickViewDetailsOpen);
+  if (chev) chev.classList.toggle('rotate-180', state.quickViewDetailsOpen);
+  syncQuickViewScrollMode();
+}
+
 function renderQuickViewModal() {
   const product = state.activeQuickView;
   if (!product) return;
 
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
-
+  const photos = getProductPhotos(product);
+  const hasGallery = photos.length > 1;
   const _tr = (s) => (window.MokeI18N && typeof window.MokeI18N.translateText === 'function') ? window.MokeI18N.translateText(s) : s;
 
   // Only show what the admin actually entered
@@ -1511,24 +1618,49 @@ function renderQuickViewModal() {
     [_t('qv.weight', 'Weight'), cleanText(product.weight, ['35 kg'])]
   ].filter(s => s[1]);
 
+  const hasColors = Array.isArray(product.colors) && product.colors.length > 0;
+  const colorNames = Array.isArray(product.colorNames) ? product.colorNames : [];
+
   quickViewContent.innerHTML = `
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
-      <!-- Media Column (Slide-up Option A Bottom Sheet on Mobile) -->
-      <div class="flex flex-col gap-2.5 sm:gap-3">
-        <button type="button" onclick="openImageViewer()" class="group relative block w-full h-56 sm:h-auto sm:aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 cursor-zoom-in" aria-label="View photo full screen">
-          <img src="${product.image}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-          <span class="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md rounded-full text-stone-900 shadow">${escapeHtml(product.tag)}</span>
-          <span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-stone-800 shadow flex items-center gap-1.5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-8">
+      <!-- Media Column (Swipe sideways inside Quick View, fixed vertically) -->
+      <div class="flex flex-col gap-2 sm:gap-3">
+        <div class="relative w-full h-48 sm:h-auto sm:aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-stone-200">
+          <div
+            id="qv-slider-track"
+            onscroll="updateQuickViewDots(this)"
+            class="flex w-full h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory no-scrollbar scroll-smooth touch-pan-x">
+            ${photos.map((src, i) => `
+              <button type="button" onclick="openImageViewer(${i})" class="group relative block w-full h-full shrink-0 snap-center cursor-zoom-in focus:outline-none" aria-label="View photo ${i + 1} full screen">
+                <img src="${src}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+              </button>
+            `).join('')}
+          </div>
+          ${product.tag ? `<span class="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md rounded-full text-stone-900 shadow">${escapeHtml(product.tag)}</span>` : ''}
+          ${hasGallery ? `
+            <button type="button" onclick="scrollQuickViewSlider(-1)" class="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-900 shadow-md items-center justify-center transition z-10" aria-label="Previous photo">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="scrollQuickViewSlider(1)" class="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-900 shadow-md items-center justify-center transition z-10" aria-label="Next photo">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <div id="qv-slider-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-sm z-10">
+              ${photos.map((_, i) => `
+                <button type="button" onclick="goToQuickViewSlide(${i})" class="h-1.5 rounded-full transition-all duration-300 ${i === state.quickViewSlide ? 'w-4 bg-white' : 'w-1.5 bg-white/55'}" aria-label="Slide ${i + 1}"></button>
+              `).join('')}
+            </div>
+          ` : ''}
+          <button type="button" onclick="openImageViewer(state.quickViewSlide)" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-stone-800 shadow flex items-center gap-1.5 z-10">
             <i data-lucide="maximize-2" class="w-3 h-3"></i> ${_t('iv.view', 'View')}
-          </span>
-        </button>
+          </button>
+        </div>
 
         ${specs.length ? `
-        <div class="grid grid-cols-2 gap-3 text-xs bg-stone-50 p-3 sm:p-4 rounded-xl border border-stone-200">
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 text-xs bg-stone-50 p-2.5 sm:p-4 rounded-xl border border-stone-200">
           ${specs.map(([label, value]) => `
             <div class="min-w-0">
               <span class="text-stone-400 block font-medium uppercase text-[9px] sm:text-[10px] tracking-wider">${label}</span>
-              <span class="text-stone-800 font-medium text-xs sm:text-sm break-words">${escapeHtml(value)}</span>
+              <span class="text-stone-800 font-medium text-[11px] sm:text-sm break-words">${escapeHtml(value)}</span>
             </div>
           `).join('')}
         </div>
@@ -1538,75 +1670,97 @@ function renderQuickViewModal() {
       <!-- Details Column -->
       <div class="flex flex-col justify-between">
         <div>
-          <!-- Clean Breadcrumb (No Fake Reviews) -->
-          <div class="text-xs text-stone-500 mb-1">
+          <!-- Clean Breadcrumb -->
+          <div class="text-xs text-stone-500 mb-0.5 sm:mb-1">
             <span class="uppercase tracking-widest text-[10px] sm:text-[11px] font-semibold text-stone-400">${_t('qv.collection', 'Moke Collection')} / ${_t('cat.' + product.category, product.category)}</span>
           </div>
 
           <!-- Title -->
-          <h2 class="font-serif text-xl sm:text-2xl lg:text-3xl text-stone-900 font-normal mb-1.5 sm:mb-2">${product.name}</h2>
+          <h2 class="font-serif text-lg sm:text-2xl lg:text-3xl text-stone-900 font-normal mb-1 sm:mb-2 line-clamp-1 sm:line-clamp-none">${escapeHtml(product.name)}</h2>
           
           <!-- Price -->
-          <div class="flex items-baseline gap-2 sm:gap-3 mb-2.5 sm:mb-4">
-            <span class="text-xl sm:text-2xl font-semibold text-stone-900">${product.price.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
+          <div class="flex items-baseline gap-2 sm:gap-3 mb-2 sm:mb-4">
+            <span class="text-lg sm:text-2xl font-semibold text-stone-900">${product.price.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
             ${product.originalPrice ? `
               <span class="text-xs sm:text-sm text-stone-400 line-through">${product.originalPrice.toLocaleString()} ${_t('word.birr', 'Birr')}</span>
               <span class="text-[10px] sm:text-xs font-bold text-amber-800 uppercase tracking-wide bg-amber-50 px-2 py-0.5 rounded-full">${_t('word.save', 'Save')} ${discount}%</span>
             ` : ''}
           </div>
 
-          <div class="mb-4 sm:mb-5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-stone-700">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
-              <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> ${_t('qv.freeDel', 'Free Delivery & Assembly')}
+          <div class="mb-2.5 sm:mb-5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-medium text-stone-700">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <i data-lucide="truck" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600"></i> ${_t('qv.freeDel', 'Free Delivery & Assembly')}
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> ${_t('qv.warranty', '2-Year Frame Guarantee')}
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <i data-lucide="shield-check" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600"></i> ${_t('qv.warranty', '2-Year Frame Guarantee')}
             </span>
           </div>
 
+          <!-- Description: Desktop shows full text; Web App (mobile) shows collapsible arrow-down toggle -->
           ${desc ? `
-          <div class="text-stone-600 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6 pb-3 sm:pb-6 border-b border-stone-200">
+          <div class="hidden sm:block text-stone-600 text-sm leading-relaxed mb-6 pb-6 border-b border-stone-200">
             ${escapeHtml(desc).replace(/\n/g, '<br>')}
           </div>
-          ` : '<div class="mb-4 sm:mb-6 border-b border-stone-200"></div>'}
-
-          <!-- Color / Finish Selector -->
-          <div class="mb-6">
-            <div class="flex justify-between items-center text-xs mb-2.5">
-              <span class="font-semibold text-stone-800 uppercase tracking-wider text-[11px]">${_t('qv.finish', 'Finish / Upholstery:')}</span>
-              <span id="qv-selected-color-name" class="text-stone-600 font-medium">${product.colorNames[state.selectedColorIndex]}</span>
+          <div class="sm:hidden border-t border-stone-100">
+            <button type="button" onclick="toggleQuickViewDetails()" class="w-full py-2 flex items-center justify-between text-left text-[11px] font-semibold uppercase tracking-wider text-stone-700 hover:text-amber-900 transition">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="list" class="w-3.5 h-3.5 text-stone-400"></i>
+                <span data-i18n="qv.details">${_t('qv.details', 'Description')}</span>
+              </span>
+              <i id="qv-details-chevron" data-lucide="chevron-down" class="w-4 h-4 text-stone-400 transition-transform duration-200 ${state.quickViewDetailsOpen ? 'rotate-180' : ''}"></i>
+            </button>
+            <div id="qv-details-body" class="${state.quickViewDetailsOpen ? '' : 'hidden'} pb-2.5 text-xs text-stone-600 leading-relaxed">
+              ${escapeHtml(desc).replace(/\n/g, '<br>')}
             </div>
-            <div class="flex items-center gap-3">
+          </div>
+          ` : '<div class="hidden sm:block mb-6 border-b border-stone-200"></div>'}
+
+          <!-- Finish / Upholstery Selector -->
+          ${hasColors ? `
+          <div class="mb-3 sm:mb-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100">
+            <div class="flex justify-between items-center text-xs mb-1.5 sm:mb-2.5">
+              <span class="font-semibold text-stone-800 uppercase tracking-wider text-[10px] sm:text-[11px]">${_t('qv.finish', 'Finish / Upholstery:')}</span>
+              <span id="qv-selected-color-name" class="text-stone-600 font-medium">${escapeHtml(colorNames[state.selectedColorIndex] || 'Standard')}</span>
+            </div>
+            <div class="flex items-center gap-2.5 sm:gap-3">
               ${product.colors.map((color, idx) => `
                 <button 
                   onclick="selectQuickViewColor(${idx})"
-                  class="w-8 h-8 rounded-full border-2 transition-all p-0.5 ${idx === state.selectedColorIndex ? 'border-stone-900 scale-110 shadow-sm' : 'border-stone-200 hover:border-stone-400'}"
-                  title="${product.colorNames[idx]}">
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 transition-all p-0.5 ${idx === state.selectedColorIndex ? 'border-stone-900 scale-110 shadow-sm' : 'border-stone-200 hover:border-stone-400'}"
+                  title="${escapeHtml(colorNames[idx] || '')}">
                   <span class="w-full h-full block rounded-full" style="background-color: ${color};"></span>
                 </button>
               `).join('')}
             </div>
           </div>
-
+          ` : ''}
         </div>
 
         <!-- Quantity & Add to Cart -->
-        <div class="pt-4 border-t border-stone-200 flex items-center gap-3">
+        <div class="pt-2.5 sm:pt-4 border-t border-stone-200 flex items-center gap-2.5 sm:gap-3">
           <div class="flex items-center border border-stone-300 rounded-xl bg-white overflow-hidden">
-            <button onclick="updateQty(-1)" class="px-3.5 py-3 hover:bg-stone-100 text-stone-600 text-sm font-semibold transition">-</button>
-            <span id="qv-qty" class="w-10 text-center font-medium text-sm text-stone-900">${state.quickViewQty}</span>
-            <button onclick="updateQty(1)" class="px-3.5 py-3 hover:bg-stone-100 text-stone-600 text-sm font-semibold transition">+</button>
+            <button onclick="updateQty(-1)" class="px-3 sm:px-3.5 py-2.5 sm:py-3 hover:bg-stone-100 text-stone-600 text-sm font-semibold transition">-</button>
+            <span id="qv-qty" class="w-8 sm:w-10 text-center font-medium text-sm text-stone-900">${state.quickViewQty}</span>
+            <button onclick="updateQty(1)" class="px-3 sm:px-3.5 py-2.5 sm:py-3 hover:bg-stone-100 text-stone-600 text-sm font-semibold transition">+</button>
           </div>
           <button 
             onclick="addQuickViewToCart()"
-            class="flex-1 py-3.5 px-6 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-medium text-xs tracking-wider uppercase shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+            class="flex-1 py-3 sm:py-3.5 px-4 sm:px-6 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-medium text-xs tracking-wider uppercase shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-            ${_t('qv.addBag', 'Add to Bag')} • ${(product.price * state.quickViewQty).toLocaleString()} ${_t('word.birr', 'Birr')}
+            ${_t('qv.addBag', 'Add to Cart')} • ${(product.price * state.quickViewQty).toLocaleString()} ${_t('word.birr', 'Birr')}
           </button>
         </div>
       </div>
     </div>
   `;
+
+  if (state.quickViewSlide > 0) {
+    requestAnimationFrame(() => {
+      const track = document.getElementById('qv-slider-track');
+      if (track) track.scrollLeft = state.quickViewSlide * (track.clientWidth || 1);
+    });
+  }
+  syncQuickViewScrollMode();
 }
 
 // ---------- Full-screen photo viewer (tap the photo in a product) ----------
@@ -1636,10 +1790,13 @@ function imageViewerKey(e) {
   }
 }
 
-function openImageViewer() {
+function openImageViewer(startIdx = 0) {
   const product = state.activeQuickView;
-  if (!product || !product.image) return;
+  const photos = getProductPhotos(product);
+  if (!product || photos.length === 0) return;
   closeImageViewer();
+
+  let currentPhotoIdx = Math.max(0, Math.min(photos.length - 1, Number(startIdx) || 0));
 
   const overlay = document.createElement('div');
   overlay.id = 'image-viewer';
@@ -1649,7 +1806,7 @@ function openImageViewer() {
   overlay.innerHTML = `
     <div class="relative z-10 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 text-white bg-gradient-to-b from-black/70 to-transparent" style="padding-top: max(1rem, env(safe-area-inset-top));">
       <div class="min-w-0">
-        <p class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-0.5 truncate">${_t('qv.collection', 'Moke Collection')} / <span id="iv-cat"></span></p>
+        <p class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-0.5 truncate">${_t('qv.collection', 'Moke Collection')} / <span id="iv-cat"></span>${photos.length > 1 ? ` · <span id="iv-counter">${currentPhotoIdx + 1} / ${photos.length}</span>` : ''}</p>
         <p id="iv-title" class="font-serif text-xl sm:text-2xl truncate"></p>
       </div>
       <button type="button" id="iv-close" class="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="Close photo">
@@ -1657,8 +1814,14 @@ function openImageViewer() {
       </button>
     </div>
 
-    <div id="iv-stage" class="flex-1 overflow-auto flex p-2 sm:p-6 select-none" style="touch-action: pan-x pan-y pinch-zoom;">
-      <img id="iv-img" alt="" draggable="false" class="m-auto max-w-full max-h-full object-contain rounded-lg cursor-zoom-in" />
+    <div class="relative flex-1 flex overflow-hidden">
+      ${photos.length > 1 ? `
+        <button type="button" id="iv-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center transition" aria-label="Previous photo">&lsaquo;</button>
+        <button type="button" id="iv-next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center transition" aria-label="Next photo">&rsaquo;</button>
+      ` : ''}
+      <div id="iv-stage" class="flex-1 overflow-hidden flex p-2 sm:p-6 select-none" style="touch-action: pan-x;">
+        <img id="iv-img" alt="" draggable="false" class="m-auto max-w-full max-h-full object-contain rounded-lg cursor-zoom-in" />
+      </div>
     </div>
 
     <div class="absolute left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-black/65 backdrop-blur-md rounded-full p-1 text-white shadow-2xl border border-white/10" style="bottom: calc(5.75rem + env(safe-area-inset-bottom));">
@@ -1689,7 +1852,31 @@ function openImageViewer() {
   const colorName = product.colorNames ? product.colorNames[state.selectedColorIndex] : '';
   $('#iv-color').textContent = colorName ? `${_t('iv.selected', 'Selected:')} ${colorName}` : '';
   img.alt = product.name || 'Product photo';
-  img.src = product.image;
+  img.src = photos[currentPhotoIdx];
+
+  const switchViewerPhoto = (delta) => {
+    if (photos.length <= 1) return;
+    currentPhotoIdx = (currentPhotoIdx + delta + photos.length) % photos.length;
+    img.src = photos[currentPhotoIdx];
+    const ctr = $('#iv-counter');
+    if (ctr) ctr.textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
+    if (_ivApi) _ivApi.fit();
+  };
+  const prevBtn = $('#iv-prev');
+  const nextBtn = $('#iv-next');
+  if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); switchViewerPhoto(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); switchViewerPhoto(1); });
+
+  let swipeStartX = null;
+  stage.addEventListener('touchstart', (e) => {
+    if (scale === 1 && e.touches.length === 1) swipeStartX = e.touches[0].clientX;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (scale !== 1 || swipeStartX === null || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    swipeStartX = null;
+    if (Math.abs(dx) > 45) switchViewerPhoto(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   const MAX = 4, STEP = 0.75;
   let scale = 1;
@@ -1707,6 +1894,9 @@ function openImageViewer() {
     scale = Math.min(MAX, Math.max(1, next));
     pct.textContent = Math.round(scale * 100) + '%';
     if (scale === 1) {
+      stage.classList.remove('overflow-auto');
+      stage.classList.add('overflow-hidden');
+      stage.style.touchAction = 'pan-x';
       img.style.maxWidth = '';
       img.style.maxHeight = '';
       img.style.width = '';
@@ -1714,6 +1904,9 @@ function openImageViewer() {
       img.classList.add('cursor-zoom-in');
       img.classList.remove('cursor-grab');
     } else {
+      stage.classList.remove('overflow-hidden');
+      stage.classList.add('overflow-auto');
+      stage.style.touchAction = 'pan-x pan-y pinch-zoom';
       img.style.maxWidth = 'none';
       img.style.maxHeight = 'none';
       img.style.width = (scale * 100) + '%';
@@ -1790,7 +1983,7 @@ function selectQuickViewColor(idx) {
   const product = state.activeQuickView;
   const label = document.getElementById('qv-selected-color-name');
   if (label && product) {
-    label.textContent = product.colorNames[idx];
+    label.textContent = (product.colorNames && product.colorNames[idx]) || 'Standard';
   }
   renderQuickViewModal();
   setupIcons();
@@ -1807,7 +2000,7 @@ function updateQty(delta) {
 function addQuickViewToCart() {
   if (!state.activeQuickView) return;
   const product = state.activeQuickView;
-  const selectedColor = product.colorNames[state.selectedColorIndex];
+  const selectedColor = (product.colorNames && product.colorNames[state.selectedColorIndex]) || 'Standard';
 
   addToCart({
     id: product.id,
@@ -1822,7 +2015,25 @@ function addQuickViewToCart() {
   openCart();
 }
 
-function quickAddToCart(productId) {
+function buyNowFromQuickView() {
+  if (!state.activeQuickView) return;
+  const product = state.activeQuickView;
+  const selectedColor = (product.colorNames && product.colorNames[state.selectedColorIndex]) || 'Standard';
+
+  addToCart({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    image: product.image,
+    color: selectedColor,
+    quantity: state.quickViewQty
+  });
+
+  closeQuickView();
+  openCheckoutModal();
+}
+
+function quickAddToCart(productId, btnEl) {
   const product = activeProducts.find(p => p.id === productId);
   if (!product) return;
 
@@ -1831,9 +2042,22 @@ function quickAddToCart(productId) {
     name: product.name,
     price: product.price,
     image: product.image,
-    color: product.colorNames[0],
+    color: (product.colorNames && product.colorNames[0]) || 'Standard',
     quantity: 1
   });
+
+  if (btnEl) {
+    btnEl.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i>`;
+    btnEl.classList.add('bg-emerald-700');
+    setupIcons();
+    setTimeout(() => {
+      if (document.body.contains(btnEl)) {
+        btnEl.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i>`;
+        btnEl.classList.remove('bg-emerald-700');
+        setupIcons();
+      }
+    }, 900);
+  }
 
   showToast(`"${product.name}" — ${_t('cart.added', 'Added to your cart.')}`);
 }
