@@ -441,6 +441,39 @@
                 </button>
               </div>
             </div>
+
+            <!-- Additional / Side-Scroll Slide Photos (Saved & Synced to Firestore) -->
+            <div class="mt-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[11px] uppercase tracking-wider font-semibold text-stone-700 flex items-center gap-1.5">
+                  <i data-lucide="images" class="w-3.5 h-3.5 text-amber-800"></i> Side-by-Side Slide Photos
+                  <span id="gallery-count-pill" class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-bold">0 extra</span>
+                </label>
+                <span class="text-[10px] text-stone-400">Customers swipe sideways on store &amp; web app</span>
+              </div>
+
+              <div id="gallery-preview-strip" class="flex flex-wrap gap-2 empty:hidden"></div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <label class="relative inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-xs font-semibold cursor-pointer transition shrink-0 shadow-sm">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Upload Slide Photo(s)
+                  <input type="file" id="gallery-file-input" accept="image/*" multiple class="hidden" onchange="handleGalleryFiles(this.files); this.value='';" />
+                </label>
+                <div class="flex-1 flex items-center gap-1.5">
+                  <input
+                    id="gallery-url-input"
+                    type="text"
+                    placeholder="Or paste extra photo URL (https://...)"
+                    class="flex-1 px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-stone-900 font-mono"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addGalleryUrl();}"
+                  />
+                  <button type="button" onclick="addGalleryUrl()" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-amber-800 text-white text-xs font-semibold transition shrink-0">
+                    + Add
+                  </button>
+                </div>
+              </div>
+              <p id="gallery-status" class="hidden text-[11px] text-amber-800 font-medium"></p>
+            </div>
           </div>
 
           <!-- ✨ FINISH & UPHOLSTERY SELECTOR (replaces AI) -->
@@ -877,9 +910,114 @@
     }
 
     let lastDroppedPhoto = null;
+    let galleryImages = [];
+
+    function compressImageToDataUrl(file, maxDim = 960, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderGalleryStrip() {
+      const strip = document.getElementById('gallery-preview-strip');
+      const pill = document.getElementById('gallery-count-pill');
+      if (pill) pill.textContent = `${galleryImages.length} extra`;
+      if (!strip) return;
+      strip.innerHTML = galleryImages.map((src, idx) => `
+        <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-stone-300 bg-white shadow-sm group">
+          <img src="${escHtml(src)}" alt="Slide ${idx + 2}" class="w-full h-full object-cover" />
+          <span class="absolute bottom-0.5 left-0.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold">#${idx + 2}</span>
+          <button type="button" onclick="removeGalleryPhoto(${idx})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs flex items-center justify-center shadow hover:bg-red-700" title="Remove photo">&times;</button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function removeGalleryPhoto(idx) {
+      galleryImages.splice(idx, 1);
+      renderGalleryStrip();
+      updateLivePreview();
+    }
+
+    function addGalleryUrl() {
+      const input = document.getElementById('gallery-url-input');
+      const url = input ? input.value.trim() : '';
+      if (!url) return;
+      if (!galleryImages.includes(url)) {
+        galleryImages.push(url);
+      }
+      if (input) input.value = '';
+      renderGalleryStrip();
+      updateLivePreview();
+    }
+
+    async function handleGalleryFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const statusEl = document.getElementById('gallery-status');
+      const files = Array.from(fileList).filter(f => f.type && f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        if (statusEl) {
+          statusEl.textContent = `⏳ Processing "${file.name}"...`;
+          statusEl.classList.remove('hidden');
+        }
+        const compressed = await compressImageToDataUrl(file, 960, 0.78);
+        const slotIndex = galleryImages.length;
+        galleryImages.push(compressed);
+        renderGalleryStrip();
+        updateLivePreview();
+
+        if (navigator.onLine) {
+          try {
+            const formData = new FormData();
+            formData.append('image', file);
+            const res = await fetch('https://api.imgbb.com/1/upload?key=2d0c2e30fa4fa03a83f1248455fa980f', {
+              method: 'POST',
+              body: formData
+            });
+            const data = await res.json();
+            if (data && data.success && data.data && data.data.url && galleryImages[slotIndex] === compressed) {
+              galleryImages[slotIndex] = data.data.url;
+              renderGalleryStrip();
+              updateLivePreview();
+            }
+          } catch (e) {
+            console.warn('Gallery cloud upload fallback to compressed data URL:', e);
+          }
+        }
+      }
+      if (statusEl) {
+        statusEl.textContent = `✅ Added ${files.length} slide photo${files.length > 1 ? 's' : ''}! Save piece to sync to Firestore.`;
+      }
+    }
 
     // Handle Dropped Photo File
-    function handlePhotoFile(file) {
+    async function handlePhotoFile(file) {
       if (!file) return;
       if (!file.type.startsWith('image/')) {
         alert('Please drop an image file (JPG, PNG, WEBP).');
@@ -887,22 +1025,17 @@
       }
       lastDroppedPhoto = file;
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        // Immediate local preview
-        document.getElementById('prod-image').value = e.target.result;
-        const badge = document.getElementById('photo-filename-badge');
-        badge.textContent = `✅ Loaded: ${file.name} (${Math.round(file.size / 1024)} KB)`;
-        badge.className = 'mt-1 text-[11px] text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full font-medium shadow-sm inline-block';
-        badge.classList.remove('hidden');
-        updateLivePreview();
+      const compressed = await compressImageToDataUrl(file, 960, 0.8);
+      document.getElementById('prod-image').value = compressed;
+      const badge = document.getElementById('photo-filename-badge');
+      badge.textContent = `✅ Loaded: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+      badge.className = 'mt-1 text-[11px] text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full font-medium shadow-sm inline-block';
+      badge.classList.remove('hidden');
+      updateLivePreview();
 
-        // Offer cloud upload if connected to internet
-        if (navigator.onLine) {
-          uploadPhotoToCloud(file);
-        }
-      };
-      reader.readAsDataURL(file);
+      if (navigator.onLine) {
+        uploadPhotoToCloud(file);
+      }
     }
 
     async function uploadPhotoToCloud(file) {
@@ -1094,6 +1227,8 @@
       const descAmEl = document.getElementById('prod-desc-am');
       if (descAmEl) descAmEl.value = p.descriptionAm || '';
       document.getElementById('prod-image').value = p.image || '';
+      galleryImages = Array.isArray(p.images) ? p.images.filter(u => u && u !== p.image) : [];
+      renderGalleryStrip();
 
       if (p.colors && p.colors[0]) {
         const picker1 = document.getElementById('color-picker-1');
@@ -1139,6 +1274,10 @@
       updateColorSwatches();
 
       document.getElementById('product-form').reset();
+      galleryImages = [];
+      renderGalleryStrip();
+      const gStatus = document.getElementById('gallery-status');
+      if (gStatus) gStatus.classList.add('hidden');
       document.getElementById('prod-desc-count').textContent = '0 / 600';
       const descAmEl = document.getElementById('prod-desc-am');
       if (descAmEl) descAmEl.value = '';
@@ -1253,6 +1392,9 @@
 
       let pieceToSave = null;
 
+      const combinedGallery = [image, ...galleryImages]
+        .filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+
       if (editId) {
         // Update existing piece
         const idx = catalog.findIndex(x => x.id === editId);
@@ -1272,6 +1414,7 @@
             descriptionAm,
             weight: (catalog[idx].weight === '35 kg' ? '' : (catalog[idx].weight || '')),
             image,
+            images: combinedGallery,
             colors: [color1, color2],
             colorNames: [colorName1, colorName2]
           };
@@ -1296,6 +1439,7 @@
           colors: [color1, color2],
           colorNames: [colorName1, colorName2],
           image,
+          images: combinedGallery,
           hidden: false,
           description,
           descriptionAm
@@ -1340,50 +1484,61 @@
       const specs = [['Dimensions', dims], ['Seat / Clearance', seat], ['Material', material]].filter(s => s[1]);
       const discount = origPrice && origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : null;
 
+      const allPhotos = [image, ...galleryImages].filter((u, i, a) => u && a.indexOf(u) === i);
       document.getElementById('preview-card-slot').innerHTML = `
-        <p class="text-[10px] uppercase tracking-widest font-semibold text-stone-400 mb-2">1. Product card</p>
+        <p class="text-[10px] uppercase tracking-widest font-semibold text-stone-400 mb-2">1. Product card ${allPhotos.length > 1 ? `(${allPhotos.length} slide photos — swipe horizontally)` : ''}</p>
         <div class="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-sm max-w-sm mx-auto">
           <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden">
-            <img src="${escHtml(image)}" alt="${escHtml(name)}" class="w-full h-full object-cover" onerror="this.src='${FALLBACK}'" />
-            <div class="absolute top-3 left-3 flex flex-col gap-1">
+            <div class="flex w-full h-full overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
+              ${allPhotos.map(src => `<img src="${escHtml(src)}" alt="${escHtml(name)}" class="w-full h-full shrink-0 snap-center object-cover" onerror="this.src='${FALLBACK}'" />`).join('')}
+            </div>
+            <div class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1">
               <span class="px-2.5 py-1 text-[10px] font-semibold uppercase bg-white/95 rounded-full shadow-sm text-stone-900">${escHtml(tag)}</span>
               ${discount ? `<span class="px-2 py-0.5 text-[9px] font-bold uppercase bg-amber-800 text-white rounded-full">Save ${discount}%</span>` : ''}
             </div>
+            ${allPhotos.length > 1 ? `<div class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 px-2 py-1 rounded-full bg-black/30">${allPhotos.map((_, idx) => `<span class="h-1.5 rounded-full ${idx === 0 ? 'w-3.5 bg-white' : 'w-1.5 bg-white/60'}"></span>`).join('')}</div>` : ''}
           </div>
           <div class="p-4">
             <span class="text-[10px] uppercase font-semibold text-stone-400 block mb-0.5">${escHtml(category)}</span>
             <h4 class="font-serif text-base text-stone-900 mb-1">${escHtml(name)}</h4>
             ${material ? `<p class="text-xs text-stone-500 mb-2">${escHtml(material)}</p>` : '<div class="mb-2"></div>'}
-            <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
-              <span class="font-semibold text-stone-900 text-sm">${price.toLocaleString()} Birr</span>
-              ${origPrice ? `<span class="text-xs text-stone-400 line-through">${origPrice.toLocaleString()} Birr</span>` : ''}
+            <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+              <div class="flex items-baseline gap-2">
+                <span class="font-semibold text-stone-900 text-sm">${price.toLocaleString()} Birr</span>
+                ${origPrice ? `<span class="text-xs text-stone-400 line-through">${origPrice.toLocaleString()} Birr</span>` : ''}
+              </div>
+              <span class="w-7 h-7 rounded-full bg-stone-900 text-white flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></span>
             </div>
           </div>
         </div>
 
         <p class="text-[10px] uppercase tracking-widest font-semibold text-stone-400 mt-6 mb-2">2. Product page (opens when a customer taps the card)</p>
-        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 max-w-sm mx-auto">
-          <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-stone-100 border border-stone-200 mb-4">
-            <img src="${escHtml(image)}" alt="" class="w-full h-full object-cover" onerror="this.src='${FALLBACK}'" />
-            <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-white/90 text-[9px] font-semibold uppercase tracking-wider text-stone-800 shadow">Tap to view full screen</span>
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden max-w-sm mx-auto">
+          <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden">
+            <div class="flex w-full h-full overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
+              ${allPhotos.map(src => `<img src="${escHtml(src)}" alt="" class="w-full h-full shrink-0 snap-center object-cover" onerror="this.src='${FALLBACK}'" />`).join('')}
+            </div>
+            ${allPhotos.length > 1 ? `<div class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 px-2 py-1 rounded-full bg-black/30">${allPhotos.map((_, idx) => `<span class="h-1.5 rounded-full ${idx === 0 ? 'w-3.5 bg-white' : 'w-1.5 bg-white/60'}"></span>`).join('')}</div>` : ''}
           </div>
-          <span class="text-[10px] uppercase tracking-widest font-semibold text-stone-400">Moke Collection / ${escHtml(category)}</span>
-          <h4 class="font-serif text-xl text-stone-900 mt-0.5">${escHtml(name)}</h4>
-          <div class="flex items-baseline gap-2 mt-1 mb-2">
-            <span class="text-lg font-semibold text-stone-900">${price.toLocaleString()} Birr</span>
-            ${origPrice ? `<span class="text-xs text-stone-400 line-through">${origPrice.toLocaleString()} Birr</span>` : ''}
+          <div class="p-4">
+            <span class="text-[10px] uppercase tracking-widest font-semibold text-stone-400">Moke Collection / ${escHtml(category)}</span>
+            <h4 class="font-serif text-xl text-stone-900 mt-0.5">${escHtml(name)}</h4>
+            <div class="flex items-baseline gap-2 mt-1 mb-3">
+              <span class="text-lg font-semibold text-stone-900">${price.toLocaleString()} Birr</span>
+              ${origPrice ? `<span class="text-xs text-stone-400 line-through">${origPrice.toLocaleString()} Birr</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+              ${colors.map(([c, n]) => `<span class="flex items-center gap-1.5 text-[11px] text-stone-600"><span class="w-5 h-5 rounded-full border border-stone-300" style="background:${escHtml(c)}"></span>${escHtml(n)}</span>`).join('')}
+            </div>
+            ${specs.length ? `
+              <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-xl border border-stone-200 mb-3">
+                ${specs.map(([l, v]) => `<div class="min-w-0"><span class="block text-[9px] uppercase tracking-wider text-stone-400 font-medium">${l}</span><span class="text-stone-800 font-medium break-words">${escHtml(v)}</span></div>`).join('')}
+              </div>` : ''}
+            <div class="border-t border-stone-100 pt-2.5 text-xs font-semibold text-stone-700 flex items-center justify-between">
+              <span>Product Details (hidden until clicked)</span>
+              <span>▾</span>
+            </div>
           </div>
-          <span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 mb-3 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#059669"/><path d="M7 12.6l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified by Moke</span>
-          ${desc
-            ? `<p class="text-xs text-stone-600 leading-relaxed pb-3 mb-3 border-b border-stone-200">${escHtml(desc).replace(/\n/g, '<br>')}</p>`
-            : `<p class="text-[11px] text-stone-400 italic pb-3 mb-3 border-b border-stone-200">No description. Nothing will be shown here on the store.</p>`}
-          <div class="flex items-center gap-2 mb-3">
-            ${colors.map(([c, n]) => `<span class="flex items-center gap-1.5 text-[11px] text-stone-600"><span class="w-5 h-5 rounded-full border border-stone-300" style="background:${escHtml(c)}"></span>${escHtml(n)}</span>`).join('')}
-          </div>
-          ${specs.length ? `
-            <div class="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-xl border border-stone-200">
-              ${specs.map(([l, v]) => `<div class="min-w-0"><span class="block text-[9px] uppercase tracking-wider text-stone-400 font-medium">${l}</span><span class="text-stone-800 font-medium break-words">${escHtml(v)}</span></div>`).join('')}
-            </div>` : ''}
         </div>
       `;
 
