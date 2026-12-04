@@ -140,6 +140,7 @@ function setupEventListeners() {
     searchInput.addEventListener('input', (e) => handleFurnitureSearch(e.target.value));
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') clearFurnitureSearch();
+      if (e.key === 'Enter') { e.preventDefault(); submitFurnitureSearch(); }
     });
   }
 
@@ -251,9 +252,19 @@ function removeReceipt(e) {
 
 // Modal Controls
 let pendingCheckoutAfterAuth = false;
+let isGuestCheckout = false;
 
 function getSignedInCustomer() {
   return currentCustomer || (window.MokeCloud && typeof MokeCloud.getCurrentUser === 'function' ? MokeCloud.getCurrentUser() : null);
+}
+
+function continueAsGuest() {
+  isGuestCheckout = true;
+  setPendingCheckout(false);
+  closeAuthModal();
+  if (state.cart.length > 0) {
+    setTimeout(() => openCheckoutModal(), 150);
+  }
 }
 
 function setPendingCheckout(active) {
@@ -285,10 +296,10 @@ function openCheckoutModal() {
   }
 
   const user = getSignedInCustomer();
-  if (!user) {
+  if (!user && !isGuestCheckout) {
     setPendingCheckout(true);
     closeCart();
-    showToast('Please sign in or create a free account to place your order.');
+    showToast('Please sign in or continue as guest to place your order.');
     openAuthModal('login');
     return;
   }
@@ -305,8 +316,12 @@ function openCheckoutModal() {
   }
 
   const nameInput = document.getElementById('cust-name');
-  if (nameInput && !nameInput.value.trim() && user.displayName) {
+  if (nameInput && !nameInput.value.trim() && user && user.displayName) {
     nameInput.value = user.displayName;
+  }
+  const emailInput = document.getElementById('cust-email');
+  if (emailInput && !emailInput.value.trim() && user && user.email) {
+    emailInput.value = user.email;
   }
   
   if (checkoutModal) checkoutModal.classList.remove('hidden');
@@ -369,27 +384,29 @@ async function handleCheckoutSubmit(e) {
   e.preventDefault();
 
   const user = getSignedInCustomer();
-  if (!user) {
+  if (!user && !isGuestCheckout) {
     setPendingCheckout(true);
     closeCheckoutModal();
-    showToast('Please sign in or create a free account to complete your order.');
+    showToast('Please sign in or continue as guest to complete your order.');
     openAuthModal('login');
     return;
   }
   
   const nameInput = document.getElementById('cust-name');
+  const emailInput = document.getElementById('cust-email');
   const phoneInput = document.getElementById('cust-phone');
   const addressInput = document.getElementById('cust-address');
   const notesInput = document.getElementById('cust-notes');
   const submitBtn = document.getElementById('checkout-submit-btn');
 
   const name = nameInput ? nameInput.value.trim() : '';
+  const email = (emailInput ? emailInput.value.trim() : '') || (user ? user.email : '');
   const phone = phoneInput ? phoneInput.value.trim() : '';
   const address = addressInput ? addressInput.value.trim() : '';
   const notes = notesInput ? notesInput.value.trim() : '';
   
-  if (!name || !phone || !address) {
-    alert('Please fill in your name, phone number, and delivery address.');
+  if (!name || !email || !phone || !address) {
+    alert('Please fill in your name, email, phone number, and delivery address.');
     return;
   }
 
@@ -435,8 +452,9 @@ async function handleCheckoutSubmit(e) {
       customerPhone: phone,
       customerAddress: address,
       notes: notes,
-      customerEmail: user.email || '',
-      userId: user.uid || null,
+      customerEmail: email,
+      userId: user ? user.uid : null,
+      isGuest: !user,
       paymentMethod: currentPaymentMethod === 'cbe' ? 'CBE Bank' : 'Telebirr',
       paymentAccount: currentPaymentMethod === 'cbe' ? '100000838' : '28398387',
       receiptUrl: receiptUrl || '',
@@ -478,11 +496,6 @@ async function handleCheckoutSubmit(e) {
     removeReceipt();
 
     showToast('🎉 Order placed successfully! Studio verifying payment...');
-    
-    // Automatically open Customer Orders Modal so they see their pending status!
-    setTimeout(() => {
-      openOrdersModal();
-    }, 400);
 
   } catch (err) {
     console.error('Checkout error:', err);
@@ -1101,8 +1114,11 @@ function renderAllSections() {
   renderSection('chairs');
   renderSection('tables');
   const searchInput = document.getElementById('furniture-search-input');
-  if (searchInput && searchInput.value.trim()) {
-    handleFurnitureSearch(searchInput.value);
+  const catFilter = document.getElementById('search-filter-category')?.value || 'all';
+  const priceFilter = document.getElementById('search-filter-price')?.value || 'all';
+  const sortFilter = document.getElementById('search-filter-sort')?.value || 'featured';
+  if ((searchInput && searchInput.value.trim()) || catFilter !== 'all' || priceFilter !== 'all' || sortFilter !== 'featured') {
+    handleFurnitureSearch(searchInput ? searchInput.value : '');
   }
 }
 
@@ -1174,41 +1190,101 @@ function renderProductCard(product) {
 }
 
 function handleFurnitureSearch(rawQuery) {
-  const query = String(rawQuery || '').trim().toLowerCase();
+  const inputEl = document.getElementById('furniture-search-input');
+  const queryText = rawQuery !== undefined ? String(rawQuery) : (inputEl ? inputEl.value : '');
+  const query = queryText.trim().toLowerCase();
+
+  const category = document.getElementById('search-filter-category')?.value || 'all';
+  const priceRange = document.getElementById('search-filter-price')?.value || 'all';
+  const sortBy = document.getElementById('search-filter-sort')?.value || 'featured';
+
   const resultsWrap = document.getElementById('furniture-search-results');
   const gridEl = document.getElementById('furniture-search-grid');
   const countEl = document.getElementById('furniture-search-count');
   const clearBtn = document.getElementById('furniture-search-clear');
+  const textClearBtn = document.getElementById('furniture-search-text-clear');
+  const chipsEl = document.getElementById('furniture-active-chips');
   if (!resultsWrap || !gridEl) return;
 
-  if (!query) {
+  const hasActiveFilter = Boolean(query) || category !== 'all' || priceRange !== 'all' || sortBy !== 'featured';
+  updateSearchFilterBadge();
+
+  if (textClearBtn) textClearBtn.classList.toggle('hidden', !query);
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', !hasActiveFilter);
+    clearBtn.classList.toggle('inline-flex', hasActiveFilter);
+  }
+
+  if (!hasActiveFilter) {
     resultsWrap.classList.add('hidden');
-    if (clearBtn) clearBtn.classList.add('hidden');
     gridEl.innerHTML = '';
+    if (chipsEl) chipsEl.innerHTML = '';
     return;
   }
 
-  if (clearBtn) clearBtn.classList.remove('hidden');
   resultsWrap.classList.remove('hidden');
 
-  const matches = activeProducts.filter(p => {
+  if (chipsEl) {
+    const chips = [];
+    if (query) {
+      chips.push(`<button type="button" onclick="clearSearchTextOnly()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-900 text-white text-[11px] font-medium hover:bg-amber-800 transition">"${escapeHtml(queryText.trim())}" <i data-lucide="x" class="w-3 h-3"></i></button>`);
+    }
+    if (category !== 'all') {
+      const catEl = document.getElementById('search-filter-category');
+      const catLabel = catEl ? catEl.options[catEl.selectedIndex].text : category;
+      chips.push(`<button type="button" onclick="resetSingleFilter('category')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium hover:bg-amber-100 transition">${escapeHtml(catLabel)} <i data-lucide="x" class="w-3 h-3"></i></button>`);
+    }
+    if (priceRange !== 'all') {
+      const priceEl = document.getElementById('search-filter-price');
+      const priceLabel = priceEl ? priceEl.options[priceEl.selectedIndex].text : priceRange;
+      chips.push(`<button type="button" onclick="resetSingleFilter('price')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium hover:bg-amber-100 transition">${escapeHtml(priceLabel)} <i data-lucide="x" class="w-3 h-3"></i></button>`);
+    }
+    if (sortBy !== 'featured') {
+      const sortEl = document.getElementById('search-filter-sort');
+      const sortLabel = sortEl ? sortEl.options[sortEl.selectedIndex].text : sortBy;
+      chips.push(`<button type="button" onclick="resetSingleFilter('sort')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700 text-[11px] font-medium hover:bg-stone-200 transition">${escapeHtml(sortLabel)} <i data-lucide="x" class="w-3 h-3"></i></button>`);
+    }
+    chipsEl.innerHTML = chips.join('');
+  }
+
+  let matches = activeProducts.filter(p => {
     if (p.hidden === true) return false;
-    const haystack = [p.name, p.category, p.material, p.tag, p.filterTag, p.description]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(query);
+    if (category !== 'all' && p.category !== category) return false;
+
+    const price = Number(p.price) || 0;
+    if (priceRange === 'under-25000' && price >= 25000) return false;
+    if (priceRange === '25000-50000' && (price < 25000 || price > 50000)) return false;
+    if (priceRange === '50000-80000' && (price <= 50000 || price > 80000)) return false;
+    if (priceRange === 'over-80000' && price <= 80000) return false;
+
+    if (query) {
+      const haystack = [p.name, p.category, p.material, p.tag, p.filterTag, p.description]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+    return true;
   });
 
+  if (sortBy === 'price-asc') {
+    matches = [...matches].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  } else if (sortBy === 'price-desc') {
+    matches = [...matches].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+  } else if (sortBy === 'rating') {
+    matches = [...matches].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  }
+
   if (countEl) {
-    countEl.textContent = `${matches.length} ${matches.length === 1 ? 'piece' : 'pieces'} found for "${rawQuery.trim()}"`;
+    const label = query ? ` for "${queryText.trim()}"` : '';
+    countEl.textContent = `${matches.length} ${matches.length === 1 ? 'piece' : 'pieces'} found${label}`;
   }
 
   if (matches.length === 0) {
     gridEl.innerHTML = `
       <div class="col-span-full py-10 text-center bg-white rounded-2xl border border-stone-200">
         <p class="font-serif text-xl text-stone-800 mb-1">No matching furniture found</p>
-        <p class="text-xs text-stone-500">Try searching for Sofa, Chair, Table, Walnut, or Velvet.</p>
+        <p class="text-xs text-stone-500">Try adjusting your search or filters.</p>
       </div>
     `;
   } else {
@@ -1217,8 +1293,90 @@ function handleFurnitureSearch(rawQuery) {
   setupIcons();
 }
 
+function submitFurnitureSearch() {
+  const input = document.getElementById('furniture-search-input');
+  const category = document.getElementById('search-filter-category')?.value || 'all';
+  const priceRange = document.getElementById('search-filter-price')?.value || 'all';
+  const sortBy = document.getElementById('search-filter-sort')?.value || 'featured';
+  const val = input ? input.value.trim() : '';
+
+  if (!val && category === 'all' && priceRange === 'all' && sortBy === 'featured') {
+    if (input) input.focus();
+    return;
+  }
+  handleFurnitureSearch(val);
+  const res = document.getElementById('furniture-search-results');
+  if (res) res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function toggleSearchFilterPanel(forceState) {
+  const panel = document.getElementById('search-filter-panel');
+  const btn = document.getElementById('search-filter-toggle');
+  if (!panel) return;
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !shouldOpen);
+  if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+}
+
+function updateSearchFilterBadge() {
+  const badge = document.getElementById('search-filter-badge');
+  const btn = document.getElementById('search-filter-toggle');
+  if (!badge) return;
+  const category = document.getElementById('search-filter-category')?.value || 'all';
+  const priceRange = document.getElementById('search-filter-price')?.value || 'all';
+  const sortBy = document.getElementById('search-filter-sort')?.value || 'featured';
+  const count = (category !== 'all' ? 1 : 0) + (priceRange !== 'all' ? 1 : 0) + (sortBy !== 'featured' ? 1 : 0);
+
+  badge.textContent = String(count);
+  badge.classList.toggle('hidden', count === 0);
+  if (btn) {
+    btn.classList.toggle('bg-amber-50', count > 0);
+    btn.classList.toggle('text-amber-900', count > 0);
+    btn.classList.toggle('bg-stone-100', count === 0);
+    btn.classList.toggle('text-stone-700', count === 0);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('search-filter-panel');
+  const btn = document.getElementById('search-filter-toggle');
+  if (!panel || panel.classList.contains('hidden')) return;
+  if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
+    toggleSearchFilterPanel(false);
+  }
+});
+
+function clearSearchTextOnly() {
+  const input = document.getElementById('furniture-search-input');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  handleFurnitureSearch('');
+}
+
+function resetSingleFilter(type) {
+  if (type === 'category') {
+    const el = document.getElementById('search-filter-category');
+    if (el) el.value = 'all';
+  } else if (type === 'price') {
+    const el = document.getElementById('search-filter-price');
+    if (el) el.value = 'all';
+  } else if (type === 'sort') {
+    const el = document.getElementById('search-filter-sort');
+    if (el) el.value = 'featured';
+  }
+  handleFurnitureSearch();
+}
+
 function clearFurnitureSearch() {
   const input = document.getElementById('furniture-search-input');
+  const catEl = document.getElementById('search-filter-category');
+  const priceEl = document.getElementById('search-filter-price');
+  const sortEl = document.getElementById('search-filter-sort');
+  if (catEl) catEl.value = 'all';
+  if (priceEl) priceEl.value = 'all';
+  if (sortEl) sortEl.value = 'featured';
   if (input) {
     input.value = '';
     input.focus();
