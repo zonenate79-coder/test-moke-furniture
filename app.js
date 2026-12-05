@@ -1127,7 +1127,14 @@ function renderAllSections() {
 function getProductPhotos(product) {
   if (!product) return [];
   const extras = Array.isArray(product.images) ? product.images : [];
-  return [product.image, ...extras].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+  const base = [product.image, ...extras].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+  if (base.length <= 1 && typeof productsData !== 'undefined') {
+    const seed = productsData.find(x => x.id === product.id);
+    if (seed && Array.isArray(seed.images) && seed.images.length > 1) {
+      return [product.image || seed.image, ...seed.images].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+    }
+  }
+  return base;
 }
 
 function renderProductCard(product) {
@@ -1183,6 +1190,7 @@ function renderProductCard(product) {
             class="font-serif text-xs sm:text-base text-stone-900 font-normal leading-tight sm:leading-snug hover:text-amber-900 transition cursor-pointer mb-1 line-clamp-1">
             ${escapeHtml(product.name)}
           </h3>
+          ${product.sofaConfig === '4piece' ? `<p class="text-[9px] sm:text-[11px] font-medium text-amber-800 mb-1 truncate">${_t('qv.setBadge', 'Full 4-Piece Set (3+2+1+1)')}</p>` : ''}
         </div>
 
         <!-- Bottom Row: Clean Price + Web App Only (+) Button -->
@@ -1611,12 +1619,22 @@ function renderQuickViewModal() {
   const isAm = window.MokeI18N && window.MokeI18N.lang === 'am';
   const amBuiltIn = (isAm && window.MokeI18N.descAm) ? window.MokeI18N.descAm[product.id] : '';
   const desc = LEGACY_DESCRIPTION.test(rawDesc) ? '' : (isAm ? (product.descriptionAm || amBuiltIn || _tr(rawDesc)) : rawDesc);
-  const specs = [
+  const is4pc = product.category === 'sofas' && product.sofaConfig === '4piece';
+  const setDim = product.setDimensions || {};
+  const hasSetDims = is4pc && (cleanText(setDim.s3) || cleanText(setDim.s2) || cleanText(setDim.s1));
+  const specs = (hasSetDims ? [
+    [_t('qv.seat3', '3-Seater'), cleanText(setDim.s3)],
+    [_t('qv.seat2', '2-Seater'), cleanText(setDim.s2)],
+    [_t('qv.seat1', '1-Seater (×2)'), cleanText(setDim.s1)],
+    [_t('qv.seat', 'Seat / Clearance'), cleanText(product.seatHeight, ['Standard'])],
+    [_t('qv.material', 'Material'), cleanText(product.material, ['Solid Timber & Fabric'])],
+    [_t('qv.weight', 'Weight'), cleanText(product.weight, ['35 kg'])]
+  ] : [
     [_t('qv.dimensions', 'Dimensions'), cleanText(product.dimensions, ['Custom Dimensions'])],
     [_t('qv.seat', 'Seat / Clearance'), cleanText(product.seatHeight, ['Standard'])],
     [_t('qv.material', 'Material'), cleanText(product.material, ['Solid Timber & Fabric'])],
     [_t('qv.weight', 'Weight'), cleanText(product.weight, ['35 kg'])]
-  ].filter(s => s[1]);
+  ]).filter(s => s[1]);
 
   const hasColors = Array.isArray(product.colors) && product.colors.length > 0;
   const colorNames = Array.isArray(product.colorNames) ? product.colorNames : [];
@@ -1670,9 +1688,10 @@ function renderQuickViewModal() {
       <!-- Details Column -->
       <div class="flex flex-col justify-between">
         <div>
-          <!-- Clean Breadcrumb -->
-          <div class="text-xs text-stone-500 mb-0.5 sm:mb-1">
+          <!-- Clean Breadcrumb + Full 4-Piece Set Badge -->
+          <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500 mb-0.5 sm:mb-1">
             <span class="uppercase tracking-widest text-[10px] sm:text-[11px] font-semibold text-stone-400">${_t('qv.collection', 'Moke Collection')} / ${_t('cat.' + product.category, product.category)}</span>
+            ${is4pc ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide">${_t('qv.setBadge', 'Full 4-Piece Set (3+2+1+1)')}</span>` : ''}
           </div>
 
           <!-- Title -->
