@@ -19,6 +19,11 @@
     colors: ["#FFF8F0", "#F4DFC8", "#8B5A2B"],
     colorNames: ["Warm Cream", "Honey Paw", "Natural Oak"],
     image: "images/custom-sofa-paw.jpg",
+    images: [
+      "images/custom-sofa-paw.jpg",
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Curved plush comfort featuring dual accent paw cushions, low-profile rounded arms, and solid tapered hardwood legs."
   },
   {
@@ -38,6 +43,11 @@
     colors: ["#F4EFEA", "#D8CEBE", "#2B2B2A"],
     colorNames: ["Ivory Bouclé", "Oatmeal Warm", "Charcoal Slate"],
     image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1512212621149-107ffe572d2f?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Sculpted with low, enveloping lines and upholstered in heavy tactile bouclé wool. Built upon a solid FSC-certified white oak plinth for enduring grace."
   },
   {
@@ -57,6 +67,11 @@
     colors: ["#C2B8A3", "#7D7B7A", "#E6E2DD"],
     colorNames: ["Natural Flax", "Stone Grey", "Chalk White"],
     image: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Deep, feather-down channel-quilted modules designed to reconfigure with ease. Generous proportion meets cloud-like relaxation."
   },
   {
@@ -232,6 +247,11 @@
     colors: ["#FAF0E6", "#D2B48C", "#4A3B32"],
     colorNames: ["Oatmeal Cream", "Natural Beech", "Espresso"],
     image: "images/custom-chair-nordic.jpg",
+    images: [
+      "images/custom-chair-nordic.jpg",
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Sculptural curved tub silhouette with deep inset cushioning and tripod-inspired solid oak flared legs."
   },
   {
@@ -251,6 +271,11 @@
     colors: ["#D4B996", "#262626"],
     colorNames: ["Natural Beech Cord", "Black Paper Cord"],
     image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Handwoven seat pattern with over 120 meters of durable Danish paper cord over a sculptured solid oak frame."
   },
   {
@@ -270,6 +295,11 @@
     colors: ["#C28859", "#293241", "#E6DFD5"],
     colorNames: ["Warm Amber", "Midnight Navy", "Oatmeal Bouclé"],
     image: "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Silent 360-degree ball-bearing swivel mechanism tucked within a cocooning, channel-tufted tub profile."
   },
   {
@@ -445,6 +475,11 @@
     colors: ["#D7C4A5", "#2B2620"],
     colorNames: ["Bleached Oak", "Charcoal Oak"],
     image: "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "A sculptural centerpiece featuring a fluted solid oak cylinder base and bevel-edged solid top with stain-resistant organic matte sealant."
   },
   {
@@ -464,6 +499,11 @@
     colors: ["#826C55", "#47382B"],
     colorNames: ["Aged Elm", "Dark Smoked Elm"],
     image: "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Centuries-old salvaged timber celebrated with natural wood grain, butterflies, and solid timber mortise trestle joints."
   },
   {
@@ -483,6 +523,11 @@
     colors: ["#E4D9C7", "#9E907F"],
     colorNames: ["Warm Travertine", "Silver Cloud Travertine"],
     image: "https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Honed untreated roman travertine with soft rounded chamfers. Every table exhibits unique fossilizations and earthly veining."
   },
   {
