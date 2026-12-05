@@ -366,21 +366,22 @@
         alt="Moke Living Room Interior" 
         class="w-full h-full object-cover object-center"
       />
-      <!-- Balanced 45% warm espresso scrim: rich depth without pitch black -->
+      <!-- Balanced 45% warm espresso scrim + subtle center depth for crisp typography -->
       <div class="absolute inset-0 bg-stone-950/50 backdrop-blur-[1px]"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(12,8,6,0.42)_0%,transparent_72%)]"></div>
     </div>
     
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-40 flex flex-col items-center text-center moke-slide-down">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-stone-200 text-xs uppercase tracking-widest mb-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-stone-100 text-xs uppercase tracking-widest mb-6 shadow-lg [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
         <span data-i18n="hero.badge">The 2026 Collection • Handcrafted Silhouettes</span>
       </div>
 
-      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-normal max-w-4xl tracking-tight leading-[1.1] mb-6 text-white drop-shadow-sm">
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-normal max-w-4xl tracking-tight leading-[1.1] mb-6 text-white [text-shadow:0_6px_28px_rgba(0,0,0,0.78),0_2px_8px_rgba(0,0,0,0.6)]">
         <span data-i18n="hero.title1">Sculptural Form.</span><br><span data-i18n="hero.title2">Honest Craftsmanship.</span>
       </h1>
 
-      <p data-i18n="hero.desc" class="text-stone-200 text-base sm:text-lg max-w-2xl font-light leading-relaxed mb-10 drop-shadow">
+      <p data-i18n="hero.desc" class="text-stone-100 text-base sm:text-lg max-w-2xl font-light leading-relaxed mb-10 [text-shadow:0_2px_14px_rgba(0,0,0,0.8),0_1px_3px_rgba(0,0,0,0.65)]">
         Pure architectural geometry meets master artisan joinery. Handcrafted sofas, chairs, and tables built to outlast trends and anchor your home.
       </p>
 
@@ -1380,7 +1381,7 @@
             <input type="text" id="cust-name" required data-i18n-placeholder="fb.namePlaceholder" placeholder="Your full name" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 placeholder-stone-400 focus:outline-none focus:border-amber-800 focus:ring-1 focus:ring-amber-800 transition" />
           </div>
 
-          <div>
+          <div id="cust-email-wrap">
             <label data-i18n="pay.email" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Email address *</label>
             <input type="email" id="cust-email" required placeholder="you@example.com" class="w-full px-4 py-3 text-sm rounded-xl bg-white border border-stone-300 placeholder-stone-400 focus:outline-none focus:border-amber-800 focus:ring-1 focus:ring-amber-800 transition" />
           </div>
