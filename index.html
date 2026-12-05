@@ -311,6 +311,13 @@
             </button>
           </div>
 
+          <!-- Orders Tracking Button (Hidden until customer places an order) -->
+          <button id="orders-btn" onclick="openOrdersModal()" class="hidden relative h-8 px-3 text-stone-700 hover:text-stone-950 transition rounded-full bg-white/75 hover:bg-white items-center gap-1.5 border border-stone-300/80 shadow-sm" title="My Orders & Verification">
+            <i data-lucide="package" class="w-3.5 h-3.5"></i>
+            <span data-i18n="nav.orders" class="text-[11px] font-semibold uppercase tracking-wider">Orders</span>
+            <span id="orders-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white animate-pulse"></span>
+          </button>
+
           <!-- Cart Button (Right Corner) -->
           <button id="cart-btn" class="relative h-8 sm:h-9 px-3 sm:px-4 bg-stone-900 hover:bg-amber-800 text-white transition-colors duration-300 rounded-full flex items-center gap-1.5 shadow-sm shrink-0" aria-label="Shopping cart">
             <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
@@ -337,6 +344,9 @@
       <a href="#about" data-i18n="nav.about" onclick="toggleMobileMenu()" class="hover:text-amber-300">About</a>
       <a href="#delivery" data-i18n="nav.visit" onclick="toggleMobileMenu()" class="hover:text-amber-300">Visit Us</a>
       <hr class="border-stone-800 my-1" />
+      <button id="mobile-orders-btn" onclick="toggleMobileMenu(); openOrdersModal();" class="hidden text-left items-center gap-2 hover:text-amber-300">
+        <i data-lucide="package" class="w-4 h-4"></i> <span data-i18n="nav.myOrders">My Orders &amp; Status</span>
+      </button>
       <button id="mobile-auth-btn" onclick="toggleMobileMenu(); openAuthModal('login');" class="text-left flex items-center gap-2 text-amber-400 hover:text-amber-300 font-semibold">
         <i data-lucide="user" class="w-4 h-4"></i> <span data-i18n="nav.loginSignup">Log In / Sign Up</span>
       </button>
@@ -782,9 +792,9 @@
           <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-900 flex items-center justify-center mb-5">
             <i data-lucide="trees" class="w-6 h-6"></i>
           </div>
-          <h3 data-i18n="about.p1Title" class="font-serif text-xl text-stone-900 mb-2">Sustainable Forestry</h3>
+          <h3 data-i18n="about.p1Title" class="font-serif text-xl text-stone-900 mb-2">Seasoned Solid Timber</h3>
           <p data-i18n="about.p1Desc" class="text-xs text-stone-500 leading-relaxed">
-            All white oak, walnut, ash, and elm are responsibly harvested from managed European and American woodlands.
+            Carefully kiln-dried local and imported hardwoods shaped with honest joinery for lasting everyday durability.
           </p>
         </div>
 
@@ -1128,10 +1138,10 @@
         <div>
           <h4 data-i18n="footer.services" class="font-semibold text-stone-900 uppercase tracking-widest text-[11px] mb-4">Services</h4>
           <ul class="space-y-2.5">
-            <li><a href="javascript:void(0)" data-i18n="footer.assembly" onclick="showToast('Free delivery and white-glove assembly on all orders')" class="hover:text-stone-900 transition">White-Glove Assembly</a></li>
-            <li><a href="javascript:void(0)" data-i18n="footer.swatches" onclick="showToast('Sample kit contains 8 tactile wood & fabric swatches')" class="hover:text-stone-900 transition">Material Swatches</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.assembly" onclick="showToast('Free delivery and assembly on all orders in Bishoftu & beyond')" class="hover:text-stone-900 transition">Free Delivery &amp; Assembly</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.swatches" onclick="showToast('Custom upholstery and wood finishes made to match your home')" class="hover:text-stone-900 transition">Custom Finish &amp; Upholstery</a></li>
             <li><a href="javascript:void(0)" data-i18n="footer.warranty" onclick="showToast('2-Year Warranty covers solid timber frame and structural joints')" class="hover:text-stone-900 transition">2-Year Warranty</a></li>
-            <li><a href="javascript:void(0)" data-i18n="footer.trial" onclick="showToast('30-Day in-home trial included with all orders')" class="hover:text-stone-900 transition">30-Day In-Home Trial</a></li>
+            <li><a href="javascript:void(0)" data-i18n="footer.trial" onclick="showToast('Built to order dimensions tailored to fit your living space')" class="hover:text-stone-900 transition">Custom Dimensions</a></li>
           </ul>
         </div>
 
@@ -1570,9 +1580,9 @@
     <div class="moke-modal-panel relative bg-stone-50 rounded-3xl max-w-2xl w-full shadow-2xl z-10 max-h-[90vh] overflow-hidden flex flex-col">
       <div class="bg-stone-900 text-white px-6 sm:px-8 pt-6 pb-5 flex items-start justify-between shrink-0">
         <div>
-          <p class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-1">Moke Furniture</p>
-          <h3 class="font-serif text-3xl leading-none">My Orders</h3>
-          <p class="text-xs text-white/60 mt-1.5">Track your payment verification and delivery</p>
+          <p data-i18n="pay.brand" class="text-[10px] uppercase tracking-[0.25em] text-amber-300 mb-1">Moke Furniture</p>
+          <h3 data-i18n="orders.title" class="font-serif text-3xl leading-none">My Orders</h3>
+          <p data-i18n="orders.sub" class="text-xs text-white/60 mt-1.5">Track your payment verification and delivery</p>
         </div>
         <button onclick="closeOrdersModal()" class="p-2 -mr-2 text-white/70 hover:text-white rounded-full hover:bg-white/10 transition" aria-label="Close">
           <i data-lucide="x" class="w-5 h-5"></i>
