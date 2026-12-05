@@ -323,19 +323,19 @@
             <label class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-2">Category *</label>
             <div class="grid grid-cols-3 gap-2.5">
               <label class="cursor-pointer">
-                <input type="radio" name="category" value="sofas" checked class="peer sr-only" onchange="updateLivePreview()" />
+                <input type="radio" name="category" value="sofas" checked class="peer sr-only" onchange="toggleSofaConfigVisibility(); updateLivePreview()" />
                 <div class="p-3 text-center border-2 border-stone-200 rounded-2xl peer-checked:border-stone-900 peer-checked:bg-stone-900 peer-checked:text-white transition text-xs font-medium">
                   🛋️ Sofa
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="category" value="chairs" class="peer sr-only" onchange="updateLivePreview()" />
+                <input type="radio" name="category" value="chairs" class="peer sr-only" onchange="toggleSofaConfigVisibility(); updateLivePreview()" />
                 <div class="p-3 text-center border-2 border-stone-200 rounded-2xl peer-checked:border-stone-900 peer-checked:bg-stone-900 peer-checked:text-white transition text-xs font-medium">
                   🪑 Chair
                 </div>
               </label>
               <label class="cursor-pointer">
-                <input type="radio" name="category" value="tables" class="peer sr-only" onchange="updateLivePreview()" />
+                <input type="radio" name="category" value="tables" class="peer sr-only" onchange="toggleSofaConfigVisibility(); updateLivePreview()" />
                 <div class="p-3 text-center border-2 border-stone-200 rounded-2xl peer-checked:border-stone-900 peer-checked:bg-stone-900 peer-checked:text-white transition text-xs font-medium">
                   🪵 Table
                 </div>
@@ -572,27 +572,69 @@
             </div>
           </div>
 
-          <!-- Dimensions & Specs -->
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label for="prod-dimensions" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Dimensions (W × D × H) <span class="normal-case font-normal text-stone-400">(optional)</span></label>
-              <input 
-                id="prod-dimensions" 
-                type="text" 
-                placeholder="e.g. 220 × 95 × 78 cm" 
-                class="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-stone-900"
-                oninput="updateLivePreview()"
-              />
+          <!-- Sofa Type Switch (Visible for Sofas: Single Sofa vs Full 4-Piece Set) -->
+          <div id="sofa-config-wrapper" class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs uppercase tracking-wider font-bold text-stone-800 flex items-center gap-1.5">
+                <i data-lucide="sofa" class="w-4 h-4 text-amber-800"></i> Sofa Configuration
+              </label>
+              <span class="text-[10px] text-stone-400">Customers buy what you select here</span>
             </div>
-            <div>
-              <label for="prod-seat" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Seat / Clearance <span class="normal-case font-normal text-stone-400">(optional)</span></label>
-              <input 
-                id="prod-seat" 
-                type="text" 
-                placeholder="e.g. 44 cm" 
-                oninput="updateLivePreview()"
-                class="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-stone-900"
-              />
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="sofaConfig" value="single" checked class="peer sr-only" onchange="toggleSofaConfigVisibility(); updateLivePreview()" />
+                <div class="px-3 py-2.5 text-center border-2 border-stone-200 bg-white rounded-xl peer-checked:border-stone-900 peer-checked:bg-stone-900 peer-checked:text-white transition text-xs font-semibold">
+                  Single Sofa
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="sofaConfig" value="4piece" class="peer sr-only" onchange="toggleSofaConfigVisibility(); updateLivePreview()" />
+                <div class="px-3 py-2.5 text-center border-2 border-stone-200 bg-white rounded-xl peer-checked:border-amber-800 peer-checked:bg-amber-800 peer-checked:text-white transition text-xs font-semibold">
+                  Full 4-Piece Set (3+2+1+1)
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Dimensions & Specs -->
+          <div class="space-y-3">
+            <!-- 4-Piece Set Dimension Boxes (shown when Full 4-Piece Set is selected) -->
+            <div id="set-dim-boxes" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80">
+              <div>
+                <label for="prod-dim-3s" class="block text-[11px] uppercase tracking-wider font-semibold text-stone-700 mb-1">3-Seater Dimensions</label>
+                <input id="prod-dim-3s" type="text" placeholder="e.g. 220 × 95 × 78 cm" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-stone-900" oninput="updateLivePreview()" />
+              </div>
+              <div>
+                <label for="prod-dim-2s" class="block text-[11px] uppercase tracking-wider font-semibold text-stone-700 mb-1">2-Seater Dimensions</label>
+                <input id="prod-dim-2s" type="text" placeholder="e.g. 165 × 90 × 78 cm" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-stone-900" oninput="updateLivePreview()" />
+              </div>
+              <div>
+                <label for="prod-dim-1s" class="block text-[11px] uppercase tracking-wider font-semibold text-stone-700 mb-1">1-Seater (×2) Dimensions</label>
+                <input id="prod-dim-1s" type="text" placeholder="e.g. 85 × 88 × 78 cm" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-stone-900" oninput="updateLivePreview()" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div id="single-dim-box">
+                <label for="prod-dimensions" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Dimensions (W × D × H) <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                <input 
+                  id="prod-dimensions" 
+                  type="text" 
+                  placeholder="e.g. 220 × 95 × 78 cm" 
+                  class="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-stone-900"
+                  oninput="updateLivePreview()"
+                />
+              </div>
+              <div>
+                <label for="prod-seat" class="block text-xs uppercase tracking-wider font-semibold text-stone-700 mb-1.5">Seat / Clearance <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                <input 
+                  id="prod-seat" 
+                  type="text" 
+                  placeholder="e.g. 44 cm" 
+                  oninput="updateLivePreview()"
+                  class="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-stone-900"
+                />
+              </div>
             </div>
           </div>
 
@@ -1214,6 +1256,13 @@
       // Select category
       const catRadios = document.getElementsByName('category');
       catRadios.forEach(r => r.checked = (r.value === p.category));
+      const cfg = (p.category === 'sofas' && p.sofaConfig === '4piece') ? '4piece' : 'single';
+      document.getElementsByName('sofaConfig').forEach(r => r.checked = (r.value === cfg));
+      toggleSofaConfigVisibility();
+
+      document.getElementById('prod-dim-3s').value = p.setDimensions?.s3 || '';
+      document.getElementById('prod-dim-2s').value = p.setDimensions?.s2 || '';
+      document.getElementById('prod-dim-1s').value = p.setDimensions?.s1 || '';
 
       document.getElementById('prod-name').value = p.name;
       document.getElementById('prod-tag').value = p.tag || 'Bestseller';
@@ -1277,6 +1326,7 @@
       updateColorSwatches();
 
       document.getElementById('product-form').reset();
+      toggleSofaConfigVisibility();
       galleryImages = [];
       renderGalleryStrip();
       const gStatus = document.getElementById('gallery-status');
@@ -1354,11 +1404,28 @@
       }
     }
 
+    function toggleSofaConfigVisibility() {
+      const cat = document.querySelector('input[name="category"]:checked')?.value || 'sofas';
+      const cfg = document.querySelector('input[name="sofaConfig"]:checked')?.value || 'single';
+      const wrap = document.getElementById('sofa-config-wrapper');
+      const setBoxes = document.getElementById('set-dim-boxes');
+      const singleBox = document.getElementById('single-dim-box');
+      if (wrap) wrap.classList.toggle('hidden', cat !== 'sofas');
+      const is4pc = (cat === 'sofas' && cfg === '4piece');
+      if (setBoxes) setBoxes.classList.toggle('hidden', !is4pc);
+      if (singleBox) singleBox.classList.toggle('hidden', is4pc);
+    }
+
     async function handleFormSubmit(e) {
       e.preventDefault();
 
       const editId = document.getElementById('edit-product-id').value;
       const category = document.querySelector('input[name="category"]:checked').value;
+      const sofaConfig = (category === 'sofas') ? (document.querySelector('input[name="sofaConfig"]:checked')?.value || 'single') : 'single';
+      const s3 = document.getElementById('prod-dim-3s')?.value.trim() || '';
+      const s2 = document.getElementById('prod-dim-2s')?.value.trim() || '';
+      const s1 = document.getElementById('prod-dim-1s')?.value.trim() || '';
+      const setDimensions = (sofaConfig === '4piece') ? { s3, s2, s1 } : null;
       const name = document.getElementById('prod-name').value.trim();
       const tag = document.getElementById('prod-tag').value;
       const price = parseFloat(document.getElementById('prod-price').value);
@@ -1366,7 +1433,9 @@
       const originalPrice = origPriceVal ? parseFloat(origPriceVal) : null;
       const filterTag = document.getElementById('prod-material-tag').value;
       const material = document.getElementById('prod-material').value.trim();
-      const dimensions = document.getElementById('prod-dimensions').value.trim();
+      const dimensions = (sofaConfig === '4piece')
+        ? [s3 ? `3S: ${s3}` : '', s2 ? `2S: ${s2}` : '', s1 ? `1S: ${s1}` : ''].filter(Boolean).join(' · ')
+        : document.getElementById('prod-dimensions').value.trim();
       const seatHeight = document.getElementById('prod-seat').value.trim();
       const description = document.getElementById('prod-desc').value.trim();
       let descriptionAm = document.getElementById('prod-desc-am')?.value.trim() || '';
@@ -1412,6 +1481,8 @@
             filterTag,
             material,
             dimensions,
+            sofaConfig,
+            setDimensions,
             seatHeight,
             description,
             descriptionAm,
@@ -1437,6 +1508,8 @@
           material,
           filterTag,
           dimensions,
+          sofaConfig,
+          setDimensions,
           seatHeight,
           weight: '',
           colors: [color1, color2],
@@ -1477,6 +1550,10 @@
       const image = val('prod-image') || FALLBACK;
       const category = document.querySelector('input[name="category"]:checked')?.value || 'sofas';
       const material = val('prod-material').trim();
+      const sofaConfig = (category === 'sofas') ? (document.querySelector('input[name="sofaConfig"]:checked')?.value || 'single') : 'single';
+      const s3 = val('prod-dim-3s').trim();
+      const s2 = val('prod-dim-2s').trim();
+      const s1 = val('prod-dim-1s').trim();
       const dims = val('prod-dimensions').trim();
       const seat = val('prod-seat').trim();
       const desc = val('prod-desc').trim();
@@ -1484,7 +1561,9 @@
         [val('color-picker-1') || '#D4B996', val('color-name-1').trim() || 'Natural'],
         [val('color-picker-2') || '#262626', val('color-name-2').trim() || 'Charcoal']
       ];
-      const specs = [['Dimensions', dims], ['Seat / Clearance', seat], ['Material', material]].filter(s => s[1]);
+      const specs = (sofaConfig === '4piece')
+        ? [['3-Seater', s3], ['2-Seater', s2], ['1-Seater (×2)', s1], ['Seat / Clearance', seat], ['Material', material]].filter(s => s[1])
+        : [['Dimensions', dims], ['Seat / Clearance', seat], ['Material', material]].filter(s => s[1]);
       const discount = origPrice && origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : null;
 
       const allPhotos = [image, ...galleryImages].filter((u, i, a) => u && a.indexOf(u) === i);
