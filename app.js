@@ -492,8 +492,9 @@ async function handleCheckoutSubmit(e) {
     // 4. Send instant Telegram notification to Admin (non-blocking)
     notifyTelegramNewOrder(orderPayload, orderId);
 
-    // 5. Save order ID to localStorage for this device
+    // 5. Save order ID to localStorage for this device & reveal Orders tracking button
     saveCustomerOrderId(orderId);
+    updateOrdersButtonVisibility(true);
 
     // Also sync to local DB if available
     if (window.MokeDB) {
@@ -508,6 +509,11 @@ async function handleCheckoutSubmit(e) {
     removeReceipt();
 
     showToast('🎉 Order placed successfully! Studio verifying payment...');
+
+    // Automatically open Customer Orders Modal so they immediately see their transaction & pending status
+    setTimeout(() => {
+      openOrdersModal();
+    }, 400);
 
   } catch (err) {
     console.error('Checkout error:', err);
@@ -842,6 +848,18 @@ function initCustomerOrdersTracker() {
   loadCustomerOrders();
 }
 
+function updateOrdersButtonVisibility(hasOrders) {
+  const deskBtn = document.getElementById('orders-btn');
+  const mobBtn = document.getElementById('mobile-orders-btn');
+  if (deskBtn) {
+    deskBtn.classList.toggle('md:flex', Boolean(hasOrders));
+  }
+  if (mobBtn) {
+    mobBtn.classList.toggle('hidden', !hasOrders);
+    mobBtn.classList.toggle('flex', Boolean(hasOrders));
+  }
+}
+
 function loadCustomerOrders() {
   const container = document.getElementById('customer-orders-list');
   const badge = document.getElementById('orders-badge');
@@ -855,6 +873,7 @@ function loadCustomerOrders() {
     const localOrders = (window.MokeDB ? MokeDB.getOrders() : []).filter(o => {
       return savedIds.includes(o.id) || (customerEmail && o.customerEmail === customerEmail);
     });
+    updateOrdersButtonVisibility(localOrders.length > 0);
     renderCustomerOrdersList(localOrders);
     return;
   }
@@ -869,9 +888,22 @@ function loadCustomerOrders() {
   const byEmail = {};
 
   const emit = () => {
-    const merged = { ...byId, ...byEmail, ...byUid };
+    // Always include local saved transactions (critical for Guests and offline resilience)
+    const localMap = {};
+    if (window.MokeDB) {
+      MokeDB.getOrders().forEach(o => {
+        if (savedIds.includes(o.id) || (customerEmail && o.customerEmail === customerEmail)) {
+          localMap[o.id] = o;
+        }
+      });
+    }
+    const merged = customerEmail
+      ? { ...localMap, ...byId, ...byEmail, ...byUid }
+      : { ...localMap, ...byId };
     const list = Object.values(merged);
     const hasPending = list.some(o => o.status === 'pending');
+
+    updateOrdersButtonVisibility(list.length > 0);
 
     if (badge) {
       if (hasPending) badge.classList.remove('hidden');
@@ -2184,7 +2216,7 @@ function updateCartUI() {
     } else {
       cartItemsContainer.innerHTML = state.cart.map((item, idx) => `
         <div class="flex gap-4 p-3 bg-white rounded-2xl border border-stone-200">
-          <img src="${item.image}" alt="${item.name}" class="w-24 h-24 rounded-xl object-cover bg-stone-100 shrink-0" />
+          <img src="${resolvePhotoUrl(item.image)}" alt="${escapeHtml(item.name)}" class="w-24 h-24 rounded-xl object-cover bg-stone-100 shrink-0" />
           <div class="flex flex-col justify-between flex-grow min-w-0">
             <div>
               <div class="flex justify-between items-start gap-2">
