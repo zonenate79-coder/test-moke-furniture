@@ -321,9 +321,19 @@ function openCheckoutModal() {
   if (nameInput && !nameInput.value.trim() && user && user.displayName) {
     nameInput.value = user.displayName;
   }
+  const emailWrap = document.getElementById('cust-email-wrap');
   const emailInput = document.getElementById('cust-email');
-  if (emailInput && !emailInput.value.trim() && user && user.email) {
-    emailInput.value = user.email;
+  if (user) {
+    if (emailWrap) emailWrap.classList.add('hidden');
+    if (emailInput) {
+      emailInput.required = false;
+      emailInput.value = user.email || '';
+    }
+  } else {
+    if (emailWrap) emailWrap.classList.remove('hidden');
+    if (emailInput) {
+      emailInput.required = true;
+    }
   }
   
   if (checkoutModal) checkoutModal.classList.remove('hidden');
@@ -1124,14 +1134,31 @@ function renderAllSections() {
   }
 }
 
+const BROKEN_IMAGE_MAP = {
+  'images/custom-sofa-paw.jpg': 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
+  'images/custom-chair-nordic.jpg': 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1519947486511-46149fa0a25a?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80'
+};
+
+function resolvePhotoUrl(url) {
+  if (typeof url !== 'string') return '';
+  const t = url.trim();
+  return BROKEN_IMAGE_MAP[t] || t;
+}
+
 function getProductPhotos(product) {
   if (!product) return [];
   const extras = Array.isArray(product.images) ? product.images : [];
-  const base = [product.image, ...extras].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+  const base = [product.image, ...extras]
+    .map(resolvePhotoUrl)
+    .filter((u, idx, arr) => u && arr.indexOf(u) === idx);
   if (base.length <= 1 && typeof productsData !== 'undefined') {
     const seed = productsData.find(x => x.id === product.id);
     if (seed && Array.isArray(seed.images) && seed.images.length > 1) {
-      return [product.image || seed.image, ...seed.images].filter((u, idx, arr) => typeof u === 'string' && u.trim() && arr.indexOf(u) === idx);
+      return [product.image || seed.image, ...seed.images]
+        .map(resolvePhotoUrl)
+        .filter((u, idx, arr) => u && arr.indexOf(u) === idx);
     }
   }
   return base;
@@ -1145,7 +1172,7 @@ function renderProductCard(product) {
       <!-- Image Container -->
       <div class="relative w-full aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}', 0)">
         <img 
-          src="${product.image}" 
+          src="${resolvePhotoUrl(product.image)}" 
           alt="${escapeHtml(product.name)}" 
           loading="lazy"
           class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
