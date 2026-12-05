@@ -641,10 +641,12 @@ function switchAuthView(view) {
   const tabs = document.getElementById('auth-mode-tabs');
   const tabLogin = document.getElementById('auth-tab-login');
   const tabSignup = document.getElementById('auth-tab-signup');
+  const guestWrap = document.getElementById('auth-guest-wrap');
   
   if (loginView) loginView.classList.add('hidden');
   if (signupView) signupView.classList.add('hidden');
   if (forgotView) forgotView.classList.add('hidden');
+  if (guestWrap) guestWrap.classList.toggle('hidden', view !== 'login');
 
   const activeCls = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-stone-900 shadow-sm transition';
   const idleCls = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-white/75 hover:text-white transition';
