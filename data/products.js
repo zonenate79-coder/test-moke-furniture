@@ -18,9 +18,9 @@
     weight: "58 kg",
     colors: ["#FFF8F0", "#F4DFC8", "#8B5A2B"],
     colorNames: ["Warm Cream", "Honey Paw", "Natural Oak"],
-    image: "images/custom-sofa-paw.jpg",
+    image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
     images: [
-      "images/custom-sofa-paw.jpg",
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80"
     ],
@@ -91,6 +91,11 @@
     colors: ["#8B4513", "#2A1810", "#D2B48C"],
     colorNames: ["Cognac Saddle", "Dark Espresso", "Desert Tan"],
     image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1512212621149-107ffe572d2f?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Hand-buffed aniline leather with button tufting and solid walnut tapered legs with subtle brass ferrules."
   },
   {
@@ -110,6 +115,11 @@
     colors: ["#E3DBCF", "#3B3D3C"],
     colorNames: ["Raw Sand", "Ink Black"],
     image: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Inspired by Japanese simplicity. A platform daybed featuring an integrated side ledge, leather-strapped bolster, and wool cushion."
   },
   {
@@ -129,6 +139,11 @@
     colors: ["#2F4F4F", "#C46210", "#D8BFD8"],
     colorNames: ["Deep Forest", "Burnt Terracotta", "Muted Mauve"],
     image: "https://images.unsplash.com/photo-1512212621149-107ffe572d2f?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1512212621149-107ffe572d2f?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "A continuous serpentine curve that serves as an architectural focal point in both contemporary and classical rooms."
   },
   {
@@ -148,6 +163,11 @@
     colors: ["#A3A899", "#E8E4DE", "#4A525A"],
     colorNames: ["Sage Muted", "Ecru Birch", "Nordic Blue"],
     image: "https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Perfect for apartments and intimate sitting areas. Tailored cushions with high-resiliency foam and slim smoked-oak legs."
   },
   {
@@ -167,6 +187,11 @@
     colors: ["#FAF8F5", "#D3C5B4"],
     colorNames: ["Warm Chalk", "Raw Linen"],
     image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Lounge luxury at its zenith. Extra-wide armrests double as casual surfaces for books and coffee cups."
   },
   {
@@ -186,6 +211,11 @@
     colors: ["#4D4841", "#8C857B"],
     colorNames: ["Dark Ash Canvas", "Weathered Sand"],
     image: "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Substantial geometric timber framework embracing deep down cushions. A commanding statement in any living space."
   },
   {
@@ -205,6 +235,11 @@
     colors: ["#EAD8C7", "#706860"],
     colorNames: ["Warm Bisque", "Pebble Dune"],
     image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Smooth flowing radii connect 3 modular pieces into an organic conversation island. Supreme lounge comfort."
   },
   {
@@ -224,6 +259,11 @@
     colors: ["#4B5320", "#5A3825"],
     colorNames: ["Olive Vintage", "Tobacco Brown"],
     image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Reimagining classic British tufting with streamlined proportions and deep, modern seat depth."
   },
 
@@ -246,11 +286,11 @@
     weight: "14 kg",
     colors: ["#FAF0E6", "#D2B48C", "#4A3B32"],
     colorNames: ["Oatmeal Cream", "Natural Beech", "Espresso"],
-    image: "images/custom-chair-nordic.jpg",
+    image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
     images: [
-      "images/custom-chair-nordic.jpg",
       "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80"
     ],
     description: "Sculptural curved tub silhouette with deep inset cushioning and tripod-inspired solid oak flared legs."
   },
@@ -274,7 +314,7 @@
     images: [
       "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80"
     ],
     description: "Handwoven seat pattern with over 120 meters of durable Danish paper cord over a sculptured solid oak frame."
   },
@@ -294,9 +334,9 @@
     weight: "18 kg",
     colors: ["#C28859", "#293241", "#E6DFD5"],
     colorNames: ["Warm Amber", "Midnight Navy", "Oatmeal Bouclé"],
-    image: "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1580481077195-c228c4074751?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80"
     ],
@@ -319,6 +359,11 @@
     colors: ["#3D2314", "#8A5A36"],
     colorNames: ["Dark Walnut", "Natural Honey Walnut"],
     image: "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Steam-bent curved backrest seamlessly joined to mortise-and-tenon legs with a padded saddle-leather seat."
   },
   {
@@ -337,7 +382,12 @@
     weight: "15 kg",
     colors: ["#F2EDE4", "#303030"],
     colorNames: ["Cloud Bouclé", "Carbon Black"],
-    image: "https://images.unsplash.com/photo-1519947486511-46149fa0a25a?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1517705008128-361805f42e86?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "A dialogue between soft, plush upholstery and slender architectural steel tubing in textured matte powdercoat."
   },
   {
@@ -357,6 +407,11 @@
     colors: ["#261C14", "#7B5E43"],
     colorNames: ["Espresso Leather", "Caramel Tan"],
     image: "https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1517705008128-361805f42e86?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Pneumatic height adjustment, synchronized tilt lock, and supple leather that patinas beautifully with use."
   },
   {
@@ -376,6 +431,11 @@
     colors: ["#E5DEC9", "#9E8170"],
     colorNames: ["Alabaster Wool", "Clay Terracotta"],
     image: "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Continuous organic profile with generous foam contours. Designed for cozy reading corners and high-end lobbies."
   },
   {
@@ -395,6 +455,11 @@
     colors: ["#CBB089", "#24201D"],
     colorNames: ["Raw Wicker", "Charcoal Stain"],
     image: "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Artisan-braided cane panels allow light and air to filter through, paired with a removable organic linen seat cushion."
   },
   {
@@ -414,6 +479,11 @@
     colors: ["#A0522D", "#1C1C1C"],
     colorNames: ["Bourbon Tan", "Onyx Black"],
     image: "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Clean cantilever silhouette providing a gentle, relaxing spring flex when seated. High-density tailored saddle leather."
   },
   {
@@ -433,6 +503,11 @@
     colors: ["#D8C0A8", "#1E1E1E", "#4A5D4E"],
     colorNames: ["Natural Beech", "Matte Black", "Forest Moss"],
     image: "https://images.unsplash.com/photo-1517705008128-361805f42e86?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1517705008128-361805f42e86?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "A contemporary reinvention of the classic Windsor spindle chair. Gently dished wooden seat for unexpected comfort."
   },
   {
@@ -452,6 +527,11 @@
     colors: ["#E6D7C3", "#382D24"],
     colorNames: ["Natural Cane", "Espresso Cane"],
     image: "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Classic Parisian bistro elegance with warm Scandinavian craftsmanship. Lightweight yet exceptionally sturdy."
   },
 
@@ -547,6 +627,11 @@
     colors: ["#4F3320", "#D6C3A7"],
     colorNames: ["Rich Walnut", "Natural Ash"],
     image: "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1565183997392-2f6f122e5912?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Versatile twin tables that nest effortlessly to save floor space or separate when hosting guests."
   },
   {
@@ -566,6 +651,11 @@
     colors: ["#EDE4D3", "#282928"],
     colorNames: ["Nordic Birch", "Midnight Black"],
     image: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "A serene workspace with a concealed wire management trough, hidden drawer, and rounded solid wood edges."
   },
   {
@@ -585,6 +675,11 @@
     colors: ["#1F1E1C", "#DFD4C2"],
     colorNames: ["Black Ash / Marble", "Natural Ash / Sand"],
     image: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "The ideal sofa companion. Vertical architectural ribbing capped with polished Spanish marble."
   },
   {
@@ -604,6 +699,11 @@
     colors: ["#CBB292", "#523B2A"],
     colorNames: ["Scandinavian Light Oak", "Smoked Walnut"],
     image: "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Clever butterfly-leaf expansion system operates smoothly with one hand to accommodate unexpected dinner guests."
   },
   {
@@ -623,6 +723,11 @@
     colors: ["#F5F5F5", "#1A1A1A"],
     colorNames: ["Carrara White Marble", "Nero Marble"],
     image: "https://images.unsplash.com/photo-1604074131665-7a4b13870ab4?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1604074131665-7a4b13870ab4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Solid 20mm Italian marble slab with a bullnose edge resting upon a heavy matte black cast-iron tripod base."
   },
   {
@@ -642,6 +747,11 @@
     colors: ["#212121", "#8C7B6B"],
     colorNames: ["Matte Black Steel", "Brushed Bronze"],
     image: "https://images.unsplash.com/photo-1565183997392-2f6f122e5912?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1565183997392-2f6f122e5912?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Ultra-slim profile tailored for hallways and foyers. Lower ribbed glass tier displays art books and decorative ceramics."
   },
   {
@@ -661,6 +771,11 @@
     colors: ["#BAB5AD", "#4A4742"],
     colorNames: ["Limestone Grey", "Dark Basalt"],
     image: "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "Monolithic organic geometry cast from mineral-fiber concrete. Suitable for indoor spaces and covered verandas."
   }
 ];
