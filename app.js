@@ -491,7 +491,7 @@ async function handleCheckoutSubmit(e) {
       userId: user ? user.uid : null,
       isGuest: !user,
       paymentMethod: currentPaymentMethod === 'cbe' ? 'CBE Bank' : 'Telebirr',
-      paymentAccount: currentPaymentMethod === 'cbe' ? '100000838' : '28398387',
+      paymentAccount: currentPaymentMethod === 'cbe' ? '1000412895347' : '0911223344',
       receiptUrl: receiptUrl || '',
       receiptName: uploadedReceiptData.name || 'Transfer_Screenshot.jpg',
       items: state.cart.map(i => ({ name: i.name, color: i.color, price: i.price, quantity: i.quantity, image: i.image })),
