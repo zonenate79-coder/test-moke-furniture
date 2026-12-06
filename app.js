@@ -134,15 +134,37 @@ function setupIcons() {
   }
 }
 
+function focusFurnitureSearch() {
+  const sec = document.getElementById('find-furniture');
+  const input = document.getElementById('furniture-search-input');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    if (input) {
+      input.focus();
+      renderSearchDropdown(input.value);
+    }
+  }, 260);
+}
+
 // Event Listeners
 function setupEventListeners() {
   // Instant Search Bar
   const searchInput = document.getElementById('furniture-search-input');
   if (searchInput) {
-    searchInput.addEventListener('input', (e) => handleFurnitureSearch(e.target.value));
+    searchInput.addEventListener('focus', () => renderSearchDropdown(searchInput.value));
+    searchInput.addEventListener('input', (e) => {
+      handleFurnitureSearch(e.target.value);
+      renderSearchDropdown(e.target.value);
+    });
     searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') clearFurnitureSearch();
-      if (e.key === 'Enter') { e.preventDefault(); submitFurnitureSearch(); }
+      if (e.key === 'Escape') {
+        hideSearchDropdown();
+        clearFurnitureSearch();
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitFurnitureSearch();
+      }
     });
   }
 
@@ -1154,6 +1176,14 @@ function toggleSectionExpand(category) {
   }
 }
 
+function getPriceBounds() {
+  const minRaw = document.getElementById('search-filter-price-min')?.value.trim() || '';
+  const maxRaw = document.getElementById('search-filter-price-max')?.value.trim() || '';
+  const min = minRaw !== '' && !isNaN(Number(minRaw)) ? Math.max(0, Number(minRaw)) : null;
+  const max = maxRaw !== '' && !isNaN(Number(maxRaw)) ? Math.max(0, Number(maxRaw)) : null;
+  return { min, max, active: min !== null || max !== null };
+}
+
 function renderAllSections() {
   activeProducts = getCatalogProducts();
   renderSection('sofas');
@@ -1161,9 +1191,9 @@ function renderAllSections() {
   renderSection('tables');
   const searchInput = document.getElementById('furniture-search-input');
   const catFilter = document.getElementById('search-filter-category')?.value || 'all';
-  const priceFilter = document.getElementById('search-filter-price')?.value || 'all';
+  const priceBounds = getPriceBounds();
   const sortFilter = document.getElementById('search-filter-sort')?.value || 'featured';
-  if ((searchInput && searchInput.value.trim()) || catFilter !== 'all' || priceFilter !== 'all' || sortFilter !== 'featured') {
+  if ((searchInput && searchInput.value.trim()) || catFilter !== 'all' || priceBounds.active || sortFilter !== 'featured') {
     handleFurnitureSearch(searchInput ? searchInput.value : '');
   }
 }
@@ -1276,13 +1306,244 @@ function renderProductCard(product) {
   `;
 }
 
+// =========================================================================
+// SMART SEARCH: Recent Searches, Live Suggestions & Typo Tolerance
+// =========================================================================
+const RECENT_SEARCHES_KEY = 'moke_recent_searches';
+
+function normalizeSearchStr(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\u1200-\u137F\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 2) return 99;
+  const dp = Array.from({ length: la + 1 }, () => new Array(lb + 1).fill(0));
+  for (let i = 0; i <= la; i++) dp[i][0] = i;
+  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+  for (let i = 1; i <= la; i++) {
+    let minRow = dp[i][0];
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+      if (val < minRow) minRow = val;
+    }
+    if (minRow > 2) return 99;
+  }
+  return dp[la][lb];
+}
+
+function scoreFurnitureMatch(product, rawQuery) {
+  const q = normalizeSearchStr(rawQuery);
+  if (!q) return { score: 1, fuzzy: false };
+
+  const nameNorm = normalizeSearchStr(product.name);
+  const fullNorm = normalizeSearchStr([product.name, product.category, product.material, product.tag, product.filterTag, product.description].filter(Boolean).join(' '));
+
+  // Direct substring match (highest priority)
+  if (nameNorm.startsWith(q)) return { score: 120, fuzzy: false };
+  if (nameNorm.includes(q)) return { score: 100, fuzzy: false };
+  if (fullNorm.includes(q)) return { score: 80, fuzzy: false };
+
+  // Token + Typo-forgiving match
+  const qTokens = q.split(' ').filter(t => t.length >= 2);
+  if (qTokens.length === 0) return { score: 0, fuzzy: false };
+
+  const nameWords = nameNorm.split(' ').filter(Boolean);
+  const fullWords = fullNorm.split(' ').filter(Boolean);
+
+  let totalScore = 0;
+  let usedFuzzy = false;
+
+  for (const tok of qTokens) {
+    let bestTok = 0;
+    let tokFuzzy = false;
+    const maxDist = tok.length >= 6 ? 2 : (tok.length >= 3 ? 1 : 0);
+
+    for (const w of fullWords) {
+      if (w === tok) { bestTok = Math.max(bestTok, nameWords.includes(w) ? 45 : 30); break; }
+      if (w.startsWith(tok)) { bestTok = Math.max(bestTok, nameWords.includes(w) ? 38 : 24); continue; }
+      if (tok.startsWith(w) && w.length >= 3) { bestTok = Math.max(bestTok, 22); continue; }
+      if (maxDist > 0) {
+        const d = editDistance(tok, w);
+        if (d <= maxDist) {
+          const pts = (d === 1 ? 20 : 12) + (nameWords.includes(w) ? 8 : 0);
+          if (pts > bestTok) {
+            bestTok = pts;
+            tokFuzzy = true;
+          }
+        }
+      }
+    }
+    if (bestTok === 0) return { score: 0, fuzzy: false };
+    totalScore += bestTok;
+    if (tokFuzzy) usedFuzzy = true;
+  }
+
+  return { score: totalScore, fuzzy: usedFuzzy };
+}
+
+function getRecentSearches() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter(s => typeof s === 'string' && s.trim()) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecentSearch(term) {
+  const clean = String(term || '').trim();
+  if (clean.length < 2) return;
+  const list = getRecentSearches().filter(x => x.toLowerCase() !== clean.toLowerCase());
+  list.unshift(clean);
+  try {
+    localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+}
+
+function removeRecentSearch(term, ev) {
+  if (ev) ev.stopPropagation();
+  const list = getRecentSearches().filter(x => x.toLowerCase() !== String(term || '').toLowerCase());
+  try {
+    localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(list));
+  } catch (e) {}
+  const input = document.getElementById('furniture-search-input');
+  renderSearchDropdown(input ? input.value : '');
+}
+
+function clearAllRecentSearches(ev) {
+  if (ev) ev.stopPropagation();
+  try { localStorage.removeItem(RECENT_SEARCHES_KEY); } catch (e) {}
+  const input = document.getElementById('furniture-search-input');
+  renderSearchDropdown(input ? input.value : '');
+}
+
+function applySearchSuggestion(term) {
+  const input = document.getElementById('furniture-search-input');
+  if (input) input.value = term;
+  saveRecentSearch(term);
+  hideSearchDropdown();
+  handleFurnitureSearch(term);
+  const res = document.getElementById('furniture-search-results');
+  if (res) res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function hideSearchDropdown() {
+  const dd = document.getElementById('furniture-search-dropdown');
+  if (dd) dd.classList.add('hidden');
+}
+
+function renderSearchDropdown(rawQuery) {
+  const dd = document.getElementById('furniture-search-dropdown');
+  if (!dd) return;
+  const query = String(rawQuery || '').trim();
+  const recent = getRecentSearches();
+
+  if (!query) {
+    if (recent.length === 0) {
+      // Show helpful quick chips when no history yet
+      const starters = ['Sofas', 'Bouclé', 'Velvet', 'Dining Table', 'Oak Chair'];
+      dd.innerHTML = `
+        <div class="p-3.5 sm:p-4">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-2">${_t('search.popular', 'Popular Searches')}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${starters.map(s => `<button type="button" onclick="applySearchSuggestion('${escapeHtml(s)}')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700 transition flex items-center gap-1"><i data-lucide="search" class="w-3 h-3 text-stone-400"></i> ${escapeHtml(s)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      dd.innerHTML = `
+        <div class="p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">${_t('search.recent', 'Recent Searches')}</span>
+            <button type="button" onclick="clearAllRecentSearches(event)" class="text-[11px] font-medium text-amber-800 hover:underline">${_t('search.clearHistory', 'Clear')}</button>
+          </div>
+          <div class="space-y-1">
+            ${recent.map(term => `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-stone-100/80 transition cursor-pointer" onclick="applySearchSuggestion('${escapeHtml(term).replace(/'/g, "\\'")}')">
+                <span class="flex items-center gap-2 text-xs text-stone-700 min-w-0 truncate">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+                  <span class="truncate">${escapeHtml(term)}</span>
+                </span>
+                <button type="button" onclick="removeRecentSearch('${escapeHtml(term).replace(/'/g, "\\'")}', event)" class="p-1 text-stone-400 hover:text-stone-800 rounded-full" aria-label="Remove search history item">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    dd.classList.remove('hidden');
+    setupIcons();
+    return;
+  }
+
+  // Suggestions while typing (exact + typo-tolerant)
+  const scored = activeProducts
+    .filter(p => p.hidden !== true)
+    .map(p => ({ p, ...scoreFurnitureMatch(p, query) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const keywordPool = ['Sofas', 'Chairs', 'Tables', 'Velvet', 'Bouclé', 'Leather', 'Linen', 'Walnut', 'White Oak', 'Travertine', 'Full 4-Piece Set'];
+  const kwMatches = keywordPool.filter(kw => {
+    const kn = normalizeSearchStr(kw);
+    const qn = normalizeSearchStr(query);
+    return kn.includes(qn) || (qn.length >= 3 && editDistance(qn, kn.split(' ')[0]) <= 1);
+  }).slice(0, 3);
+
+  if (scored.length === 0 && kwMatches.length === 0) {
+    dd.classList.add('hidden');
+    return;
+  }
+
+  dd.innerHTML = `
+    <div class="p-2.5 sm:p-3 space-y-2">
+      ${kwMatches.length ? `
+        <div class="flex flex-wrap gap-1.5 px-1.5 pt-0.5">
+          ${kwMatches.map(kw => `<button type="button" onclick="applySearchSuggestion('${escapeHtml(kw)}')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-[11px] font-medium transition flex items-center gap-1"><i data-lucide="search" class="w-3 h-3"></i> ${escapeHtml(kw)}</button>`).join('')}
+        </div>
+      ` : ''}
+      ${scored.length ? `
+        <div class="divide-y divide-stone-100">
+          ${scored.map(({ p, fuzzy }) => `
+            <button type="button" onclick="hideSearchDropdown(); saveRecentSearch('${escapeHtml(p.name).replace(/'/g, "\\'")}'); openQuickView('${p.id}', 0);" class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-stone-50 transition text-left">
+              <img src="${resolvePhotoUrl(p.image)}" alt="" class="w-10 h-10 rounded-lg object-cover bg-stone-100 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="font-serif text-sm text-stone-900 truncate">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-stone-500 truncate">${_t('cat.' + p.category, p.category)}${fuzzy ? ' · closest match' : ''}</p>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+  dd.classList.remove('hidden');
+  setupIcons();
+}
+
 function handleFurnitureSearch(rawQuery) {
   const inputEl = document.getElementById('furniture-search-input');
   const queryText = rawQuery !== undefined ? String(rawQuery) : (inputEl ? inputEl.value : '');
   const query = queryText.trim().toLowerCase();
 
   const category = document.getElementById('search-filter-category')?.value || 'all';
-  const priceRange = document.getElementById('search-filter-price')?.value || 'all';
+  const priceBounds = getPriceBounds();
   const sortBy = document.getElementById('search-filter-sort')?.value || 'featured';
 
   const resultsWrap = document.getElementById('furniture-search-results');
@@ -1293,7 +1554,7 @@ function handleFurnitureSearch(rawQuery) {
   const chipsEl = document.getElementById('furniture-active-chips');
   if (!resultsWrap || !gridEl) return;
 
-  const hasActiveFilter = Boolean(query) || category !== 'all' || priceRange !== 'all' || sortBy !== 'featured';
+  const hasActiveFilter = Boolean(query) || category !== 'all' || priceBounds.active || sortBy !== 'featured';
   updateSearchFilterBadge();
 
   if (textClearBtn) textClearBtn.classList.toggle('hidden', !query);
@@ -1321,9 +1582,11 @@ function handleFurnitureSearch(rawQuery) {
       const catLabel = catEl ? catEl.options[catEl.selectedIndex].text : category;
       chips.push(`<button type="button" onclick="resetSingleFilter('category')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium hover:bg-amber-100 transition">${escapeHtml(catLabel)} <i data-lucide="x" class="w-3 h-3"></i></button>`);
     }
-    if (priceRange !== 'all') {
-      const priceEl = document.getElementById('search-filter-price');
-      const priceLabel = priceEl ? priceEl.options[priceEl.selectedIndex].text : priceRange;
+    if (priceBounds.active) {
+      const unit = _t('word.birr', 'Birr');
+      const priceLabel = (priceBounds.min !== null && priceBounds.max !== null)
+        ? `${priceBounds.min.toLocaleString()} – ${priceBounds.max.toLocaleString()} ${unit}`
+        : (priceBounds.min !== null ? `From ${priceBounds.min.toLocaleString()} ${unit}` : `Up to ${priceBounds.max.toLocaleString()} ${unit}`);
       chips.push(`<button type="button" onclick="resetSingleFilter('price')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium hover:bg-amber-100 transition">${escapeHtml(priceLabel)} <i data-lucide="x" class="w-3 h-3"></i></button>`);
     }
     if (sortBy !== 'featured') {
@@ -1334,25 +1597,33 @@ function handleFurnitureSearch(rawQuery) {
     chipsEl.innerHTML = chips.join('');
   }
 
-  let matches = activeProducts.filter(p => {
-    if (p.hidden === true) return false;
-    if (category !== 'all' && p.category !== category) return false;
+  let hasFuzzyOnly = false;
+  let scoredMatches = activeProducts
+    .filter(p => {
+      if (p.hidden === true) return false;
+      if (category !== 'all' && p.category !== category) return false;
 
-    const price = Number(p.price) || 0;
-    if (priceRange === 'under-25000' && price >= 25000) return false;
-    if (priceRange === '25000-50000' && (price < 25000 || price > 50000)) return false;
-    if (priceRange === '50000-80000' && (price <= 50000 || price > 80000)) return false;
-    if (priceRange === 'over-80000' && price <= 80000) return false;
+      const price = Number(p.price) || 0;
+      if (priceBounds.min !== null && price < priceBounds.min) return false;
+      if (priceBounds.max !== null && price > priceBounds.max) return false;
+      return true;
+    })
+    .map(p => {
+      if (!query) return { product: p, score: 1, fuzzy: false };
+      const res = scoreFurnitureMatch(p, query);
+      return { product: p, score: res.score, fuzzy: res.fuzzy };
+    })
+    .filter(item => item.score > 0);
 
-    if (query) {
-      const haystack = [p.name, p.category, p.material, p.tag, p.filterTag, p.description]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      if (!haystack.includes(query)) return false;
-    }
-    return true;
-  });
+  if (query && scoredMatches.length > 0 && scoredMatches.every(m => m.fuzzy)) {
+    hasFuzzyOnly = true;
+  }
+
+  if (query && sortBy === 'featured') {
+    scoredMatches.sort((a, b) => b.score - a.score);
+  }
+
+  let matches = scoredMatches.map(m => m.product);
 
   if (sortBy === 'price-asc') {
     matches = [...matches].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
@@ -1364,7 +1635,8 @@ function handleFurnitureSearch(rawQuery) {
 
   if (countEl) {
     const label = query ? ` for "${queryText.trim()}"` : '';
-    countEl.textContent = `${matches.length} ${matches.length === 1 ? 'piece' : 'pieces'} found${label}`;
+    const fuzzyNote = hasFuzzyOnly ? ' (closest match)' : '';
+    countEl.textContent = `${matches.length} ${matches.length === 1 ? 'piece' : 'pieces'} found${label}${fuzzyNote}`;
   }
 
   if (matches.length === 0) {
@@ -1383,14 +1655,16 @@ function handleFurnitureSearch(rawQuery) {
 function submitFurnitureSearch() {
   const input = document.getElementById('furniture-search-input');
   const category = document.getElementById('search-filter-category')?.value || 'all';
-  const priceRange = document.getElementById('search-filter-price')?.value || 'all';
+  const priceBounds = getPriceBounds();
   const sortBy = document.getElementById('search-filter-sort')?.value || 'featured';
   const val = input ? input.value.trim() : '';
 
-  if (!val && category === 'all' && priceRange === 'all' && sortBy === 'featured') {
+  if (!val && category === 'all' && !priceBounds.active && sortBy === 'featured') {
     if (input) input.focus();
     return;
   }
+  if (val) saveRecentSearch(val);
+  hideSearchDropdown();
   handleFurnitureSearch(val);
   const res = document.getElementById('furniture-search-results');
   if (res) res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1401,6 +1675,7 @@ function toggleSearchFilterPanel(forceState) {
   const btn = document.getElementById('search-filter-toggle');
   if (!panel) return;
   const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+  if (shouldOpen) hideSearchDropdown();
   panel.classList.toggle('hidden', !shouldOpen);
   if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 }
@@ -1410,9 +1685,9 @@ function updateSearchFilterBadge() {
   const btn = document.getElementById('search-filter-toggle');
   if (!badge) return;
   const category = document.getElementById('search-filter-category')?.value || 'all';
-  const priceRange = document.getElementById('search-filter-price')?.value || 'all';
+  const priceBounds = getPriceBounds();
   const sortBy = document.getElementById('search-filter-sort')?.value || 'featured';
-  const count = (category !== 'all' ? 1 : 0) + (priceRange !== 'all' ? 1 : 0) + (sortBy !== 'featured' ? 1 : 0);
+  const count = (category !== 'all' ? 1 : 0) + (priceBounds.active ? 1 : 0) + (sortBy !== 'featured' ? 1 : 0);
 
   badge.textContent = String(count);
   badge.classList.toggle('hidden', count === 0);
@@ -1427,9 +1702,13 @@ function updateSearchFilterBadge() {
 document.addEventListener('click', (e) => {
   const panel = document.getElementById('search-filter-panel');
   const btn = document.getElementById('search-filter-toggle');
-  if (!panel || panel.classList.contains('hidden')) return;
-  if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
+  if (panel && !panel.classList.contains('hidden') && !panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
     toggleSearchFilterPanel(false);
+  }
+  const dd = document.getElementById('furniture-search-dropdown');
+  const input = document.getElementById('furniture-search-input');
+  if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && (!input || !input.contains(e.target))) {
+    hideSearchDropdown();
   }
 });
 
@@ -1447,8 +1726,10 @@ function resetSingleFilter(type) {
     const el = document.getElementById('search-filter-category');
     if (el) el.value = 'all';
   } else if (type === 'price') {
-    const el = document.getElementById('search-filter-price');
-    if (el) el.value = 'all';
+    const minEl = document.getElementById('search-filter-price-min');
+    const maxEl = document.getElementById('search-filter-price-max');
+    if (minEl) minEl.value = '';
+    if (maxEl) maxEl.value = '';
   } else if (type === 'sort') {
     const el = document.getElementById('search-filter-sort');
     if (el) el.value = 'featured';
@@ -1459,10 +1740,12 @@ function resetSingleFilter(type) {
 function clearFurnitureSearch() {
   const input = document.getElementById('furniture-search-input');
   const catEl = document.getElementById('search-filter-category');
-  const priceEl = document.getElementById('search-filter-price');
+  const minEl = document.getElementById('search-filter-price-min');
+  const maxEl = document.getElementById('search-filter-price-max');
   const sortEl = document.getElementById('search-filter-sort');
   if (catEl) catEl.value = 'all';
-  if (priceEl) priceEl.value = 'all';
+  if (minEl) minEl.value = '';
+  if (maxEl) maxEl.value = '';
   if (sortEl) sortEl.value = 'featured';
   if (input) {
     input.value = '';
