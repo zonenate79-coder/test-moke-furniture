@@ -208,6 +208,48 @@
     html.moke-dark .bg-amber-50 {
       background-color: rgba(192, 106, 67, 0.16) !important;
     }
+    /* Dual-Thumb Price Range Slider */
+    .moke-range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent !important;
+      border: none !important;
+      pointer-events: none;
+      outline: none;
+    }
+    .moke-range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #7F3C24;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+    .moke-range-input::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      cursor: grabbing;
+    }
+    .moke-range-input::-moz-range-thumb {
+      pointer-events: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #7F3C24;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+    }
   </style>
   <script>
     try { if (localStorage.getItem('moke_dark_mode') === '1') document.documentElement.classList.add('moke-dark'); } catch (e) {}
@@ -511,33 +553,42 @@
                 </div>
               </div>
 
-              <!-- Price Range (Custom Min - Max Birr) -->
+              <!-- Price Range (Dual Sliding Range 5,000 - 100,000+ Birr) -->
               <div>
-                <label for="search-filter-price-min" data-i18n="search.priceLabel" class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Price Range (Birr)</label>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center justify-between gap-1 mb-2">
+                  <label for="search-filter-price-min" data-i18n="search.priceLabel" class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Price Range</label>
+                  <span id="price-range-display" class="text-[11px] font-semibold text-amber-900 tabular-nums">5,000 – 100,000+</span>
+                </div>
+                <div class="relative h-6 flex items-center select-none">
+                  <div class="w-full h-1.5 rounded-full bg-stone-200 relative overflow-hidden">
+                    <div id="price-slider-fill" class="absolute top-0 bottom-0 bg-amber-800 rounded-full" style="left: 0%; right: 0%;"></div>
+                  </div>
                   <input
                     id="search-filter-price-min"
-                    type="number"
-                    min="0"
-                    step="500"
-                    inputmode="numeric"
-                    data-i18n-placeholder="search.min"
-                    placeholder="Min"
-                    oninput="handleFurnitureSearch()"
-                    class="w-full min-w-0 px-2.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800 placeholder-stone-400 focus:outline-none focus:border-amber-800 transition"
+                    type="range"
+                    min="5000"
+                    max="100000"
+                    step="1000"
+                    value="5000"
+                    aria-label="Minimum price"
+                    oninput="onPriceSliderInput('min')"
+                    class="moke-range-input z-10"
                   />
-                  <span class="text-stone-400 text-xs shrink-0">–</span>
                   <input
                     id="search-filter-price-max"
-                    type="number"
-                    min="0"
-                    step="500"
-                    inputmode="numeric"
-                    data-i18n-placeholder="search.max"
-                    placeholder="Max"
-                    oninput="handleFurnitureSearch()"
-                    class="w-full min-w-0 px-2.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800 placeholder-stone-400 focus:outline-none focus:border-amber-800 transition"
+                    type="range"
+                    min="5000"
+                    max="100000"
+                    step="1000"
+                    value="100000"
+                    aria-label="Maximum price"
+                    oninput="onPriceSliderInput('max')"
+                    class="moke-range-input z-20"
                   />
+                </div>
+                <div class="flex justify-between text-[10px] text-stone-400 mt-0.5 tabular-nums">
+                  <span>5,000</span>
+                  <span>100,000+</span>
                 </div>
               </div>
 
