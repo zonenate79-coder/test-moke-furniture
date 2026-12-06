@@ -148,6 +148,7 @@ function focusFurnitureSearch() {
 
 // Event Listeners
 function setupEventListeners() {
+  syncPriceSliderUI();
   // Instant Search Bar
   const searchInput = document.getElementById('furniture-search-input');
   if (searchInput) {
@@ -1176,12 +1177,62 @@ function toggleSectionExpand(category) {
   }
 }
 
+const PRICE_SLIDER_MIN = 5000;
+const PRICE_SLIDER_MAX = 100000;
+
 function getPriceBounds() {
-  const minRaw = document.getElementById('search-filter-price-min')?.value.trim() || '';
-  const maxRaw = document.getElementById('search-filter-price-max')?.value.trim() || '';
-  const min = minRaw !== '' && !isNaN(Number(minRaw)) ? Math.max(0, Number(minRaw)) : null;
-  const max = maxRaw !== '' && !isNaN(Number(maxRaw)) ? Math.max(0, Number(maxRaw)) : null;
-  return { min, max, active: min !== null || max !== null };
+  const minEl = document.getElementById('search-filter-price-min');
+  const maxEl = document.getElementById('search-filter-price-max');
+  const minVal = minEl ? Number(minEl.value) : PRICE_SLIDER_MIN;
+  const maxVal = maxEl ? Number(maxEl.value) : PRICE_SLIDER_MAX;
+  const min = minVal > PRICE_SLIDER_MIN ? minVal : null;
+  const max = maxVal < PRICE_SLIDER_MAX ? maxVal : null;
+  return { min, max, minVal, maxVal, active: min !== null || max !== null };
+}
+
+function syncPriceSliderUI() {
+  const minEl = document.getElementById('search-filter-price-min');
+  const maxEl = document.getElementById('search-filter-price-max');
+  const fillEl = document.getElementById('price-slider-fill');
+  const dispEl = document.getElementById('price-range-display');
+  if (!minEl || !maxEl) return;
+
+  const minVal = Number(minEl.value);
+  const maxVal = Number(maxEl.value);
+  const span = PRICE_SLIDER_MAX - PRICE_SLIDER_MIN;
+  const leftPct = ((minVal - PRICE_SLIDER_MIN) / span) * 100;
+  const rightPct = ((PRICE_SLIDER_MAX - maxVal) / span) * 100;
+
+  if (fillEl) {
+    fillEl.style.left = leftPct + '%';
+    fillEl.style.right = rightPct + '%';
+  }
+  if (dispEl) {
+    const maxStr = maxVal >= PRICE_SLIDER_MAX ? '100,000+' : maxVal.toLocaleString();
+    dispEl.textContent = `${minVal.toLocaleString()} – ${maxStr}`;
+  }
+}
+
+function onPriceSliderInput(which) {
+  const minEl = document.getElementById('search-filter-price-min');
+  const maxEl = document.getElementById('search-filter-price-max');
+  if (!minEl || !maxEl) return;
+
+  let minVal = Number(minEl.value);
+  let maxVal = Number(maxEl.value);
+  const gap = 1000;
+
+  if (minVal > maxVal - gap) {
+    if (which === 'min') {
+      minVal = Math.max(PRICE_SLIDER_MIN, maxVal - gap);
+      minEl.value = String(minVal);
+    } else {
+      maxVal = Math.min(PRICE_SLIDER_MAX, minVal + gap);
+      maxEl.value = String(maxVal);
+    }
+  }
+  syncPriceSliderUI();
+  handleFurnitureSearch();
 }
 
 function renderAllSections() {
@@ -1728,8 +1779,9 @@ function resetSingleFilter(type) {
   } else if (type === 'price') {
     const minEl = document.getElementById('search-filter-price-min');
     const maxEl = document.getElementById('search-filter-price-max');
-    if (minEl) minEl.value = '';
-    if (maxEl) maxEl.value = '';
+    if (minEl) minEl.value = String(PRICE_SLIDER_MIN);
+    if (maxEl) maxEl.value = String(PRICE_SLIDER_MAX);
+    syncPriceSliderUI();
   } else if (type === 'sort') {
     const el = document.getElementById('search-filter-sort');
     if (el) el.value = 'featured';
@@ -1744,8 +1796,9 @@ function clearFurnitureSearch() {
   const maxEl = document.getElementById('search-filter-price-max');
   const sortEl = document.getElementById('search-filter-sort');
   if (catEl) catEl.value = 'all';
-  if (minEl) minEl.value = '';
-  if (maxEl) maxEl.value = '';
+  if (minEl) minEl.value = String(PRICE_SLIDER_MIN);
+  if (maxEl) maxEl.value = String(PRICE_SLIDER_MAX);
+  syncPriceSliderUI();
   if (sortEl) sortEl.value = 'featured';
   if (input) {
     input.value = '';
@@ -1993,8 +2046,8 @@ function renderQuickViewModal() {
             onscroll="updateQuickViewDots(this)"
             class="flex w-full h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory no-scrollbar scroll-smooth touch-pan-x">
             ${photos.map((src, i) => `
-              <button type="button" onclick="openImageViewer(${i})" class="group relative block w-full h-full shrink-0 snap-center cursor-zoom-in focus:outline-none" aria-label="View photo ${i + 1} full screen">
-                <img src="${src}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+              <button type="button" onclick="if (window.innerWidth >= 640) openImageViewer(${i})" class="group relative block w-full h-full shrink-0 snap-center cursor-default sm:cursor-zoom-in focus:outline-none" aria-label="Product photo ${i + 1}">
+                <img src="${src}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition duration-500 sm:group-hover:scale-[1.03]" />
               </button>
             `).join('')}
           </div>
