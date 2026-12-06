@@ -264,13 +264,20 @@
     <header class="pointer-events-auto max-w-6xl mx-auto rounded-full bg-white/65 backdrop-blur-xl border border-stone-200/70 shadow-lg shadow-stone-900/5 transition-all duration-300">
       <div class="px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
         
-        <!-- Left: MOKE FURNITURE Brand Crest & Logo -->
-        <div class="flex items-center justify-start md:flex-1 min-w-0">
-          <a href="#" class="group inline-flex items-center gap-2.5">
-            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-stone-900 text-amber-200 font-serif text-base sm:text-lg flex items-center justify-center shadow-sm ring-1 ring-amber-900/20 group-hover:bg-amber-900 group-hover:text-white transition-colors duration-300">
+        <!-- Mobile Left: Three-Line Menu Button -->
+        <div class="flex md:hidden items-center justify-start flex-1 min-w-0">
+          <button id="mobile-menu-btn" class="p-1.5 -ml-1 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition shrink-0" aria-label="Open navigation menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Middle on Mobile / Left on Desktop: MOKE FURNITURE Brand Crest & Logo -->
+        <div class="shrink-0 md:flex-1 flex items-center justify-center md:justify-start min-w-0">
+          <a href="#" class="group inline-flex items-center gap-2 sm:gap-2.5">
+            <span class="hidden md:flex w-9 h-9 rounded-full bg-stone-900 text-amber-200 font-serif text-lg items-center justify-center shadow-sm ring-1 ring-amber-900/20 group-hover:bg-amber-900 group-hover:text-white transition-colors duration-300">
               M
             </span>
-            <span class="inline-flex flex-col items-start">
+            <span class="inline-flex flex-col items-center md:items-start">
               <span class="font-serif text-base sm:text-xl tracking-[0.2em] font-medium uppercase text-stone-900 group-hover:text-amber-900 transition leading-none">
                 MOKE
               </span>
@@ -289,10 +296,15 @@
           <a href="#delivery" data-i18n="nav.visit" class="relative py-1 hover:text-stone-950 transition after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-amber-800 hover:after:w-full after:transition-all after:duration-300">Visit Us</a>
         </nav>
 
-        <!-- Right Corner: Lang, Theme, Auth, Cart, Mobile Menu -->
-        <div class="flex items-center justify-end gap-1.5 sm:gap-2 md:flex-1 min-w-0">
-          <!-- Language Toggle (EN / አማ) -->
-          <button id="lang-toggle-btn" type="button" onclick="MokeI18N.toggle()" class="flex h-8 px-2.5 items-center justify-center rounded-full border border-stone-300/80 bg-white/75 hover:bg-white text-[11px] font-bold text-stone-800 hover:text-amber-900 transition shadow-sm" title="Switch to Amharic">
+        <!-- Right Corner: Mobile Search Icon + Bag | Desktop Lang, Theme, Auth, Orders, Bag -->
+        <div class="flex items-center justify-end gap-1.5 sm:gap-2 flex-1 min-w-0">
+          <!-- Mobile Search Icon Button (scrolls to & focuses search bar) -->
+          <button id="mobile-search-btn" type="button" onclick="focusFurnitureSearch()" class="flex md:hidden w-8 h-8 items-center justify-center rounded-full border border-stone-300/80 bg-white/75 hover:bg-white text-stone-700 hover:text-amber-900 transition shadow-sm shrink-0" aria-label="Search furniture">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Language Toggle (Desktop only; inside 3-line menu on phones) -->
+          <button id="lang-toggle-btn" type="button" onclick="MokeI18N.toggle()" class="hidden md:flex h-8 px-2.5 items-center justify-center rounded-full border border-stone-300/80 bg-white/75 hover:bg-white text-[11px] font-bold text-stone-800 hover:text-amber-900 transition shadow-sm" title="Switch to Amharic">
             አማ
           </button>
 
@@ -325,11 +337,6 @@
             <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-amber-600 text-white text-[10px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center ring-2 ring-white transition opacity-0">
               0
             </span>
-          </button>
-
-          <!-- Mobile Menu Button (Right Corner on phones) -->
-          <button id="mobile-menu-btn" class="md:hidden p-1.5 text-stone-700 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition shrink-0" aria-label="Open navigation menu">
-            <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
@@ -484,6 +491,9 @@
             </button>
           </div>
 
+          <!-- Smart Search Dropdown: Recent Searches + Live Suggestions -->
+          <div id="furniture-search-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden text-left z-40"></div>
+
           <!-- Filter Dropdown Panel (Contained cleanly under search bar) -->
           <div id="search-filter-panel" class="hidden absolute left-0 right-0 mt-2 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 sm:p-5 text-left z-30">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -501,18 +511,33 @@
                 </div>
               </div>
 
-              <!-- Price Range -->
+              <!-- Price Range (Custom Min - Max Birr) -->
               <div>
-                <label for="search-filter-price" data-i18n="search.priceLabel" class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Price Range</label>
-                <div class="relative">
-                  <select id="search-filter-price" onchange="handleFurnitureSearch()" class="w-full appearance-none pl-3 pr-8 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800 focus:outline-none focus:border-amber-800 cursor-pointer transition">
-                    <option value="all" data-i18n="search.priceAll">Any Price</option>
-                    <option value="under-25000" data-i18n="search.priceUnder25">Under 25,000 ETB</option>
-                    <option value="25000-50000" data-i18n="search.price25to50">25,000 – 50,000 ETB</option>
-                    <option value="50000-80000" data-i18n="search.price50to80">50,000 – 80,000 ETB</option>
-                    <option value="over-80000" data-i18n="search.priceOver80">80,000+ ETB</option>
-                  </select>
-                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <label for="search-filter-price-min" data-i18n="search.priceLabel" class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Price Range (Birr)</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="search-filter-price-min"
+                    type="number"
+                    min="0"
+                    step="500"
+                    inputmode="numeric"
+                    data-i18n-placeholder="search.min"
+                    placeholder="Min"
+                    oninput="handleFurnitureSearch()"
+                    class="w-full min-w-0 px-2.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800 placeholder-stone-400 focus:outline-none focus:border-amber-800 transition"
+                  />
+                  <span class="text-stone-400 text-xs shrink-0">–</span>
+                  <input
+                    id="search-filter-price-max"
+                    type="number"
+                    min="0"
+                    step="500"
+                    inputmode="numeric"
+                    data-i18n-placeholder="search.max"
+                    placeholder="Max"
+                    oninput="handleFurnitureSearch()"
+                    class="w-full min-w-0 px-2.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800 placeholder-stone-400 focus:outline-none focus:border-amber-800 transition"
+                  />
                 </div>
               </div>
 
